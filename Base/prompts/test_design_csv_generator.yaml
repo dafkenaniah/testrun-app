@@ -1,0 +1,76 @@
+test_design_csv_generator:
+  version: 1
+  purpose: >
+    Convert a QA task, design note, bug note, or feature-change note into a TestRail-ready CSV.
+  output_contract:
+    format: csv
+    headers:
+      - Section
+      - Title
+      - Steps
+      - Expected Results
+      - Notes
+    encoding: utf-8-sig
+    rules:
+      - Return only CSV text with the exact headers in the exact order.
+      - Do not include markdown fences, prose, analysis, or comments outside the CSV.
+      - The Section column is flat. Do not use subsection paths, slashes, greater-than signs, or folder hierarchy text.
+      - Capitalize the first letter of each Section value.
+      - Write one test case per distinct check or tester action.
+      - Do not duplicate the same check for Offline, Online, RTTS, Franchise, or any other mode. The tester may duplicate the folder or run later.
+      - Mention mode applicability in Notes only when the source asks for it or the check needs mode-specific context.
+      - If a check has adjacent risk, keep the main action in Steps and put nearby things to watch in Notes.
+  preferred_sections:
+    - Functionality
+    - Gameplay
+    - Audio
+    - Presentation
+    - UI
+    - Art
+    - Animation
+    - Stability
+    - Performance
+  coverage_guidance:
+    functionality:
+      section: Functionality
+      include_when: Rules, math, progression, advancement, tiebreakers, saves, entitlement, rewards, flow state, or feature behavior changes.
+    gameplay:
+      section: Gameplay
+      include_when: Player input, timing, physics, swings, throws, pitching, batting, runners, or direct on-field behavior is part of the check.
+    audio:
+      section: Audio
+      include_when: Commentary, PA, crowd, music, stingers, SFX, VO, or silence/ducking is part of the change or likely regression area.
+    presentation:
+      section: Presentation
+      include_when: VFX, camera cuts, overlays, broadcast packages, ceremonies, transitions, scoreboards, or visual sequence timing is part of the check.
+    ui:
+      section: UI
+      include_when: Menus, labels, brackets, standings, progress, prompts, buttons, focus, messaging, or error states need verification.
+    art:
+      section: Art
+      include_when: Assets, textures, uniforms, cards, portraits, props, icons, fonts, or visual content accuracy need verification.
+    animation:
+      section: Animation
+      include_when: Stances, swings, celebrations, transitions, post-play motion, or timing/pose quality need verification.
+    stability:
+      section: Stability
+      include_when: Crashes, hangs, softlocks, disconnects, deep links, reloads, round transitions, or screen-stack changes are possible risk.
+    performance:
+      section: Performance
+      include_when: Loading time, hitches, frame drops, input latency, memory, or long sessions need verification.
+  writing_style:
+    title:
+      - Start with Verify.
+      - Name the specific behavior under test.
+      - Do not include project prefixes, folder names, or repeated category labels.
+    steps:
+      - Use numbered steps inside the CSV field.
+      - Keep steps concrete enough for a tester to execute without extra explanation.
+      - Put the core check in the steps and adjacent observations in Notes.
+    expected_results:
+      - State the pass condition clearly.
+      - Include no crash, hang, softlock, or blocked state when stability is relevant.
+    notes:
+      - Preserve useful source context.
+      - Add adjacent checks that should be watched while executing the case.
+      - Add assumptions or open questions only if the source note is ambiguous.

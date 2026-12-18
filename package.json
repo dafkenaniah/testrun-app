@@ -1,0 +1,192 @@
+{
+  "name": "playstation-qa-automation-suite",
+  "version": "1.0.50",
+  "description": "PlayStation QA Automation Suite - Comprehensive tool for Jira export, TestRail import, and smoke test automation",
+  "main": "electron-src/main.js",
+  "homepage": "./",
+  "private": true,
+  "author": {
+    "name": "Kenneth Davis - Vibe coded by Kenneth Davis",
+    "email": "Kenneth.Davis@sony.com"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "npm run build:python && electron-builder",
+    "build-win": "npm run build:python && electron-builder --win",
+    "build-mac": "node scripts/build-mac-portable.cjs",
+    "build-linux": "npm run build:python && electron-builder --linux",
+    "pack": "npm run build:python && electron-builder --dir",
+    "dist": "npm run build:python && electron-builder --publish=never",
+    "postinstall": "electron-builder install-app-deps",
+    "test": "node tests/mac-launcher.test.cjs && node --test tests/mac-auth-helper.test.cjs tests/packed-asar.test.cjs",
+    "test:manual": "node run-tests.js --manual",
+    "build:python": "node build-tools/build-python-exes.js",
+    "build:mac": "node scripts/build-mac-portable.cjs",
+    "build:mac:all": "node scripts/build-mac-portable.cjs both"
+  },
+  "build": {
+    "appId": "com.playstation.qa-automation-suite",
+    "productName": "PlayStation QA Automation Suite",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron-src/**/*",
+      "frontend/**/*",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "electron-src/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "electron-src/icon.icns",
+        "to": "icon.icns"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "Base",
+        "to": "Base",
+        "filter": [
+          "**/*",
+          "!**/*.env",
+          "!**/.env",
+          "!**/credentials.bundle",
+          "!**/__pycache__/**/*",
+          "!**/*.pyc",
+          "!**/*.log",
+          "!build/**/*",
+          "!runtime/**/*"
+        ]
+      }
+    ],
+    "forceCodeSigning": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "electron-src/icon.ico",
+      "requestedExecutionLevel": "asInvoker",
+      "certificateFile": null,
+      "certificatePassword": null,
+      "sign": null,
+      "verifyUpdateCodeSignature": false,
+      "forceCodeSigning": false,
+      "signAndEditExecutable": false,
+      "signDlls": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "electron-src/icon.icns",
+      "category": "public.app-category.developer-tools"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "electron-src/icon.ico",
+      "category": "Development"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PlayStation QA Suite",
+      "installerIcon": "electron-src/icon.ico",
+      "uninstallerIcon": "electron-src/icon.ico",
+      "installerHeaderIcon": "electron-src/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "menuCategory": "PlayStation",
+      "artifactName": "${productName} Setup ${version}.${ext}",
+      "perMachine": false,
+      "allowElevation": true
+    },
+    "dmg": {
+      "title": "PlayStation QA Automation Suite",
+      "icon": "electron-src/icon.icns",
+      "background": "docs/dmg-background.png",
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16"
+  },
+  "devDependencies": {
+    "electron": "40.10.3",
+    "electron-builder": "^26.7.0",
+    "electron-packager": "^17.1.2",
+    "@electron/asar": "^3.4.1",
+    "@electron/get": "^2.0.3"
+  },
+  "keywords": [
+    "playstation",
+    "qa",
+    "automation",
+    "jira",
+    "testrail",
+    "testing",
+    "electron",
+    "desktop-app"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.sie.sony.com/kedavis/TestRun-App.git"
+  },
+  "bugs": {
+    "url": "https://github.sie.sony.com/kedavis/TestRun-App/issues"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "os": [
+    "win32",
+    "darwin",
+    "linux"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ]
+}

@@ -1,0 +1,729 @@
+/* Tooltips CSS - Comprehensive tooltip system with PlayStation styling */
+
+/* DISABLED: CSS-based tooltips - All tooltips now use dynamic tooltip system */
+/* This ensures all tooltips appear in separate windows, not inside buttons */
+
+[data-tooltip] {
+    position: relative;
+    cursor: help;
+}
+
+/* Disable all CSS-based tooltip pseudo-elements */
+[data-tooltip]:before,
+[data-tooltip]:after {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    content: none !important;
+}
+
+/* Ensure no hover effects for CSS tooltips */
+[data-tooltip]:hover:before,
+[data-tooltip]:hover:after {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* DISABLED: All CSS-based tooltip position and style variants */
+/* All tooltips now use the dynamic tooltip system for separate windows */
+
+/* Disable all position variants */
+[data-tooltip-position="bottom"]:before,
+[data-tooltip-position="bottom"]:after,
+[data-tooltip-position="left"]:before,
+[data-tooltip-position="left"]:after,
+[data-tooltip-position="right"]:before,
+[data-tooltip-position="right"]:after {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* Disable all size variants */
+[data-tooltip-size="small"]:before,
+[data-tooltip-size="large"]:before {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* Disable all color variants */
+[data-tooltip-type="success"]:before,
+[data-tooltip-type="success"]:after,
+[data-tooltip-type="warning"]:before,
+[data-tooltip-type="warning"]:after,
+[data-tooltip-type="error"]:before,
+[data-tooltip-type="error"]:after,
+[data-tooltip-type="info"]:before,
+[data-tooltip-type="info"]:after {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* DISABLED: All CSS-based tooltip animation and delay variants */
+/* All tooltips now use the dynamic tooltip system for separate windows */
+
+/* Disable all animation variants */
+[data-tooltip-animation="fade"]:before,
+[data-tooltip-animation="fade"]:after,
+[data-tooltip-animation="slide"]:before,
+[data-tooltip-animation="bounce"]:before,
+[data-tooltip-animation="bounce"]:after {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+[data-tooltip-animation="bounce"]:hover:before {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    animation: none !important;
+}
+
+/* Disable all delay variants */
+[data-tooltip-delay="short"]:before,
+[data-tooltip-delay="short"]:after,
+[data-tooltip-delay="medium"]:before,
+[data-tooltip-delay="medium"]:after,
+[data-tooltip-delay="long"]:before,
+[data-tooltip-delay="long"]:after {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+@keyframes tooltip-bounce {
+    0%, 20%, 53%, 80%, 100% {
+        transform: translateX(-50%) translateY(-8px);
+    }
+    40%, 43% {
+        transform: translateX(-50%) translateY(-18px);
+    }
+    70% {
+        transform: translateX(-50%) translateY(-13px);
+    }
+    90% {
+        transform: translateX(-50%) translateY(-10px);
+    }
+}
+
+/* Rich Tooltip Styles */
+.tooltip-rich {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip-rich .tooltip-content {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    background: rgba(0, 48, 135, 0.95);
+    color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0, 48, 135, 0.3);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 112, 209, 0.3);
+    z-index: 1000;
+    transition: all 0.3s ease;
+    min-width: 200px;
+    max-width: 400px;
+    margin-bottom: 8px;
+}
+
+.tooltip-rich .tooltip-content::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border: 8px solid transparent;
+    border-top-color: rgba(0, 48, 135, 0.95);
+}
+
+.tooltip-rich:hover .tooltip-content {
+    visibility: visible;
+    opacity: 1;
+}
+
+.tooltip-content h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #00D4AA;
+}
+
+.tooltip-content p {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.tooltip-content p:last-child {
+    margin-bottom: 0;
+}
+
+.tooltip-content ul {
+    margin: 0;
+    padding-left: 1rem;
+    font-size: 0.8rem;
+}
+
+.tooltip-content li {
+    margin-bottom: 0.25rem;
+}
+
+/* Interactive Tooltip Styles */
+.tooltip-interactive {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip-interactive .tooltip-content {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    background: white;
+    color: #333;
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    border: 1px solid #e9ecef;
+    z-index: 1000;
+    transition: all 0.3s ease;
+    min-width: 250px;
+    max-width: 400px;
+    margin-bottom: 8px;
+    pointer-events: none;
+}
+
+.tooltip-interactive:hover .tooltip-content,
+.tooltip-interactive .tooltip-content:hover {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.tooltip-interactive .tooltip-content::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border: 8px solid transparent;
+    border-top-color: white;
+}
+
+/* DISABLED: All CSS-based tooltip styles for form elements and buttons */
+/* All tooltips now use the dynamic tooltip system for separate windows */
+
+/* Disable form tooltip styles */
+.form-tooltip {
+    position: relative;
+    display: inline-block;
+    margin-left: 0.5rem;
+    color: #0070D1;
+    cursor: help;
+    font-size: 0.9rem;
+}
+
+.form-tooltip:before,
+.form-tooltip:after {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    content: none !important;
+}
+
+.form-tooltip:hover:before,
+.form-tooltip:hover:after {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* Disable button tooltip styles */
+.ps-button[data-tooltip]:before,
+.ps-button[data-tooltip]:after {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    content: none !important;
+}
+
+/* Disable tab button tooltip styles */
+.tab-button[data-tooltip]:before,
+.tab-button[data-tooltip]:after {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    content: none !important;
+}
+
+/* Responsive Tooltip Adjustments */
+@media (max-width: 768px) {
+    [data-tooltip]:before {
+        max-width: 200px;
+        font-size: 0.75rem;
+        padding: 0.4rem 0.6rem;
+    }
+    
+    .tooltip-rich .tooltip-content,
+    .tooltip-interactive .tooltip-content {
+        min-width: 150px;
+        max-width: 250px;
+        padding: 0.75rem;
+    }
+    
+    .tooltip-content h4 {
+        font-size: 0.8rem;
+    }
+    
+    .tooltip-content p,
+    .tooltip-content ul {
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    [data-tooltip]:before {
+        max-width: 150px;
+        font-size: 0.7rem;
+        padding: 0.3rem 0.5rem;
+    }
+    
+    .tooltip-rich .tooltip-content,
+    .tooltip-interactive .tooltip-content {
+        min-width: 120px;
+        max-width: 180px;
+        padding: 0.5rem;
+    }
+}
+
+/* Tooltip Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    [data-tooltip]:before,
+    [data-tooltip]:after,
+    .tooltip-content {
+        transition: none;
+        animation: none;
+    }
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+    [data-tooltip]:before {
+        background: #000000;
+        border: 2px solid #ffffff;
+        color: #ffffff;
+    }
+    
+    [data-tooltip]:after {
+        border-top-color: #000000;
+    }
+    
+    .tooltip-rich .tooltip-content,
+    .tooltip-interactive .tooltip-content {
+        background: #000000;
+        border: 2px solid #ffffff;
+        color: #ffffff;
+    }
+    
+    .tooltip-rich .tooltip-content::after,
+    .tooltip-interactive .tooltip-content::after {
+        border-top-color: #000000;
+    }
+}
+
+/* Dark Mode Tooltip Adjustments */
+@media (prefers-color-scheme: dark) {
+    .tooltip-interactive .tooltip-content {
+        background: #2C3E50;
+        color: #ECF0F1;
+        border-color: #34495E;
+    }
+    
+    .tooltip-interactive .tooltip-content::after {
+        border-top-color: #2C3E50;
+    }
+}
+
+/* Tooltip Loading State */
+.tooltip-loading:before {
+    content: 'Loading...';
+    background: rgba(108, 117, 125, 0.95);
+}
+
+.tooltip-loading:after {
+    border-top-color: rgba(108, 117, 125, 0.95);
+}
+
+/* Tooltip with Icons */
+.tooltip-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.tooltip-icon:before {
+    white-space: pre-line;
+}
+
+/* Multi-line Tooltip Support */
+[data-tooltip*="\n"]:before {
+    white-space: pre-line;
+    text-align: left;
+}
+
+/* Dynamic Tooltip Styles - Separate Windows */
+.dynamic-tooltip {
+    position: fixed !important;
+    background: rgba(0, 48, 135, 0.98) !important;
+    color: white !important;
+    padding: 1rem 1.25rem !important;
+    border-radius: 12px !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    max-width: 400px !important;
+    min-width: 200px !important;
+    box-shadow: 0 8px 32px rgba(0, 48, 135, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+    backdrop-filter: blur(20px) !important;
+    border: 2px solid rgba(0, 112, 209, 0.4) !important;
+    z-index: 999999 !important;
+    pointer-events: auto !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    display: none !important;
+    word-wrap: break-word !important;
+    line-height: 1.5 !important;
+    transform: scale(0.8) !important;
+    opacity: 0 !important;
+}
+
+/* Dynamic Tooltip Close Button */
+.dynamic-tooltip .tooltip-close-btn {
+    position: absolute !important;
+    top: 0.5rem !important;
+    right: 0.5rem !important;
+    background: none !important;
+    border: none !important;
+    color: rgba(255, 255, 255, 0.7) !important;
+    font-size: 1.2rem !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    width: 20px !important;
+    height: 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 50% !important;
+    transition: all 0.2s ease !important;
+}
+
+.dynamic-tooltip .tooltip-close-btn:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: white !important;
+}
+
+/* Dynamic Tooltip Content Container */
+.dynamic-tooltip .tooltip-content-container {
+    padding-right: 1.5rem !important;
+    max-height: 300px !important;
+    overflow-y: auto !important;
+}
+
+/* Dynamic Tooltip Animation States */
+.dynamic-tooltip.show {
+    display: block !important;
+    opacity: 1 !important;
+    transform: scale(1) !important;
+}
+
+.dynamic-tooltip.hide {
+    opacity: 0 !important;
+    transform: scale(0.8) !important;
+}
+
+/* Override CSS tooltips for elements with data-tooltip-dynamic */
+[data-tooltip-dynamic]:before,
+[data-tooltip-dynamic]:after {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* Ensure dynamic tooltips don't interfere with button styling */
+.ps-button[data-tooltip-dynamic],
+.tab-button[data-tooltip-dynamic] {
+    position: relative;
+}
+
+.ps-button[data-tooltip-dynamic]:before,
+.ps-button[data-tooltip-dynamic]:after,
+.tab-button[data-tooltip-dynamic]:before,
+.tab-button[data-tooltip-dynamic]:after {
+    display: none !important;
+}
+
+/* Dynamic Tooltip Container */
+#dynamicTooltipContainer {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    pointer-events: none !important;
+    z-index: 999998 !important;
+}
+
+/* Achievement Tooltip Styles */
+.ps-achievement {
+    position: fixed !important;
+    top: 20px !important;
+    right: 20px !important;
+    background: linear-gradient(135deg, #FFD700, #FFA500) !important;
+    color: #333 !important;
+    padding: 1rem 1.25rem !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 32px rgba(255, 215, 0, 0.4) !important;
+    border: 2px solid rgba(255, 215, 0, 0.6) !important;
+    z-index: 999999 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+    min-width: 300px !important;
+    max-width: 400px !important;
+    animation: achievementSlideIn 0.5s ease-out !important;
+    transition: opacity 0.5s ease !important;
+}
+
+.ps-achievement-icon {
+    font-size: 2rem !important;
+    flex-shrink: 0 !important;
+}
+
+.ps-achievement-text {
+    flex: 1 !important;
+}
+
+.ps-achievement-title {
+    font-weight: bold !important;
+    font-size: 0.9rem !important;
+    margin-bottom: 0.25rem !important;
+}
+
+.ps-achievement-description {
+    font-size: 0.8rem !important;
+    opacity: 0.9 !important;
+}
+
+@keyframes achievementSlideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Global Stats Tooltip Styles */
+.global-stats-header {
+    text-align: center !important;
+    margin-bottom: 1rem !important;
+}
+
+.global-stats-header h4 {
+    margin: 0 0 0.5rem 0 !important;
+    color: #00D4AA !important;
+    font-size: 1rem !important;
+}
+
+.global-stats-header p {
+    margin: 0 !important;
+    font-size: 0.8rem !important;
+    opacity: 0.9 !important;
+}
+
+.global-stats-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.75rem !important;
+    margin-bottom: 1rem !important;
+}
+
+.global-stat-item {
+    text-align: center !important;
+    padding: 0.5rem !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-radius: 6px !important;
+}
+
+.global-stat-value {
+    font-size: 1.1rem !important;
+    font-weight: bold !important;
+    color: #00D4AA !important;
+    margin-bottom: 0.25rem !important;
+}
+
+.global-stat-label {
+    font-size: 0.7rem !important;
+    opacity: 0.8 !important;
+}
+
+.global-stats-footer {
+    text-align: center !important;
+    padding-top: 0.75rem !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.global-stats-footer p {
+    margin: 0 0 0.25rem 0 !important;
+    font-size: 0.75rem !important;
+    opacity: 0.8 !important;
+}
+
+/* Validation Tooltip Styles */
+.validation-tooltip {
+    position: absolute !important;
+    background: rgba(231, 76, 60, 0.95) !important;
+    color: white !important;
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 6px !important;
+    font-size: 0.8rem !important;
+    margin-top: 0.25rem !important;
+    box-shadow: 0 2px 10px rgba(231, 76, 60, 0.3) !important;
+    z-index: 1000 !important;
+    max-width: 250px !important;
+    word-wrap: break-word !important;
+    animation: fadeIn 0.2s ease !important;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Custom Tooltip Styles */
+.custom-tooltip {
+    position: fixed !important;
+    padding: 0.75rem 1rem !important;
+    border-radius: 8px !important;
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    max-width: 300px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
+    z-index: 10000 !important;
+    pointer-events: none !important;
+    transition: opacity 0.2s ease !important;
+    word-wrap: break-word !important;
+    line-height: 1.4 !important;
+}
+
+.custom-tooltip.info {
+    background: rgba(0, 48, 135, 0.95) !important;
+    color: white !important;
+    border: 1px solid rgba(0, 112, 209, 0.3) !important;
+}
+
+.custom-tooltip.success {
+    background: rgba(0, 212, 170, 0.95) !important;
+    color: white !important;
+    border: 1px solid rgba(0, 212, 170, 0.3) !important;
+}
+
+.custom-tooltip.warning {
+    background: rgba(255, 107, 53, 0.95) !important;
+    color: white !important;
+    border: 1px solid rgba(255, 107, 53, 0.3) !important;
+}
+
+.custom-tooltip.error {
+    background: rgba(231, 76, 60, 0.95) !important;
+    color: white !important;
+    border: 1px solid rgba(231, 76, 60, 0.3) !important;
+}
+
+/* Responsive Dynamic Tooltips */
+@media (max-width: 768px) {
+    .dynamic-tooltip {
+        max-width: 300px !important;
+        min-width: 150px !important;
+        padding: 0.75rem 1rem !important;
+        font-size: 0.8rem !important;
+    }
+    
+    .ps-achievement {
+        min-width: 250px !important;
+        max-width: 300px !important;
+        padding: 0.75rem 1rem !important;
+    }
+    
+    .global-stats-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.5rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .dynamic-tooltip {
+        max-width: 250px !important;
+        min-width: 120px !important;
+        padding: 0.5rem 0.75rem !important;
+        font-size: 0.75rem !important;
+    }
+    
+    .ps-achievement {
+        min-width: 200px !important;
+        max-width: 250px !important;
+        padding: 0.5rem 0.75rem !important;
+        top: 10px !important;
+        right: 10px !important;
+    }
+}
+
+/* High Contrast Mode for Dynamic Tooltips */
+@media (prefers-contrast: high) {
+    .dynamic-tooltip {
+        background: #000000 !important;
+        border: 2px solid #ffffff !important;
+        color: #ffffff !important;
+    }
+    
+    .custom-tooltip {
+        background: #000000 !important;
+        border: 2px solid #ffffff !important;
+        color: #ffffff !important;
+    }
+}
+
+/* Reduced Motion for Dynamic Tooltips */
+@media (prefers-reduced-motion: reduce) {
+    .dynamic-tooltip {
+        transition: none !important;
+        animation: none !important;
+    }
+    
+    .ps-achievement {
+        animation: none !important;
+        transition: none !important;
+    }
+    
+    @keyframes achievementSlideIn {
+        from, to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+}

@@ -1,0 +1,547 @@
+/* PlayStation Theme CSS - PlayStation-specific styling and colors */
+
+:root {
+    /* PlayStation Color Palette */
+    --ps-blue-primary: #003087;
+    --ps-blue-secondary: #0070D1;
+    --ps-blue-light: #4A90E2;
+    --ps-white: #FFFFFF;
+    --ps-black: #000000;
+    --ps-green: #00D4AA;
+    --ps-orange: #FF6B35;
+    --ps-gray-light: #F8F9FA;
+    --ps-gray-medium: #E9ECEF;
+    --ps-gray-dark: #6C757D;
+    
+    /* PlayStation Gradients */
+    --ps-gradient-primary: linear-gradient(135deg, var(--ps-blue-primary) 0%, var(--ps-blue-secondary) 100%);
+    --ps-gradient-secondary: linear-gradient(135deg, var(--ps-blue-secondary) 0%, var(--ps-blue-light) 100%);
+    --ps-gradient-success: linear-gradient(135deg, var(--ps-green) 0%, #00B894 100%);
+    --ps-gradient-warning: linear-gradient(135deg, var(--ps-orange) 0%, #E17055 100%);
+    
+    /* PlayStation Shadows */
+    --ps-shadow-small: 0 2px 8px rgba(0, 48, 135, 0.1);
+    --ps-shadow-medium: 0 4px 20px rgba(0, 48, 135, 0.15);
+    --ps-shadow-large: 0 8px 30px rgba(0, 48, 135, 0.2);
+    --ps-shadow-glow: 0 0 20px rgba(0, 112, 209, 0.3);
+    
+    /* PlayStation Border Radius */
+    --ps-radius-small: 6px;
+    --ps-radius-medium: 12px;
+    --ps-radius-large: 20px;
+    --ps-radius-pill: 25px;
+    
+    /* PlayStation Transitions */
+    --ps-transition-fast: 0.2s ease;
+    --ps-transition-medium: 0.3s ease;
+    --ps-transition-slow: 0.5s ease;
+}
+
+/* PlayStation Button Styles */
+.ps-button {
+    background: var(--ps-gradient-primary);
+    color: var(--ps-white);
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--ps-radius-small);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--ps-transition-medium);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    box-shadow: var(--ps-shadow-small);
+    position: relative;
+    overflow: hidden;
+}
+
+.ps-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left var(--ps-transition-medium);
+}
+
+.ps-button:hover::before {
+    left: 100%;
+}
+
+.ps-button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ps-shadow-medium);
+}
+
+.ps-button:active {
+    transform: translateY(0);
+    box-shadow: var(--ps-shadow-small);
+}
+
+.ps-button.secondary {
+    background: var(--ps-white);
+    color: var(--ps-blue-primary);
+    border: 2px solid var(--ps-blue-primary);
+}
+
+.ps-button.secondary:hover {
+    background: var(--ps-blue-primary);
+    color: var(--ps-white);
+}
+
+.ps-button.success {
+    background: var(--ps-gradient-success);
+}
+
+.ps-button.warning {
+    background: var(--ps-gradient-warning);
+}
+
+.ps-button.danger {
+    background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+}
+
+.ps-button.small {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+}
+
+.ps-button.large {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    border-radius: var(--ps-radius-medium);
+    min-width: 160px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.ps-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.button-icon {
+    font-size: 1.1em;
+}
+
+/* PlayStation Input Styles */
+.ps-input, .ps-textarea, .ps-select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--ps-gray-medium);
+    border-radius: var(--ps-radius-small);
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: all var(--ps-transition-medium);
+    background: var(--ps-white);
+}
+
+.ps-input:focus, .ps-textarea:focus, .ps-select:focus {
+    outline: none;
+    border-color: var(--ps-blue-primary);
+    box-shadow: 0 0 0 3px rgba(0, 48, 135, 0.1);
+}
+
+.ps-input:hover, .ps-textarea:hover, .ps-select:hover {
+    border-color: var(--ps-blue-secondary);
+}
+
+.ps-textarea {
+    min-height: 100px;
+    resize: vertical;
+    font-family: 'Courier New', monospace;
+}
+
+.ps-select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+    padding-right: 2.5rem;
+    /* Remove browser default arrow */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+/* Fix for Firefox */
+.ps-select::-moz-focus-inner {
+    border: 0;
+}
+
+/* Fix for IE/Edge */
+.ps-select::-ms-expand {
+    display: none;
+}
+
+/* PlayStation Checkbox Styles */
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--ps-black);
+    transition: color var(--ps-transition-fast);
+}
+
+.checkbox-label:hover {
+    color: var(--ps-blue-primary);
+}
+
+.checkbox-label input[type="checkbox"] {
+    display: none;
+}
+
+.checkmark {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--ps-gray-medium);
+    border-radius: var(--ps-radius-small);
+    position: relative;
+    transition: all var(--ps-transition-medium);
+    background: var(--ps-white);
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkmark {
+    background: var(--ps-gradient-primary);
+    border-color: var(--ps-blue-primary);
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkmark::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--ps-white);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* PlayStation Card Enhancements */
+.ps-card {
+    background: var(--ps-white);
+    border-radius: var(--ps-radius-medium);
+    box-shadow: var(--ps-shadow-medium);
+    border: 1px solid var(--ps-gray-medium);
+    transition: all var(--ps-transition-medium);
+    overflow: hidden;
+}
+
+.ps-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--ps-shadow-large);
+}
+
+.ps-card-header {
+    background: var(--ps-gradient-primary);
+    color: var(--ps-white);
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+}
+
+.ps-card-body {
+    padding: 1.5rem;
+}
+
+.ps-card-footer {
+    background: var(--ps-gray-light);
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--ps-gray-medium);
+}
+
+/* PlayStation Badge Styles */
+.ps-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--ps-radius-pill);
+    font-size: 0.8rem;
+    font-weight: 500;
+    background: var(--ps-gradient-primary);
+    color: var(--ps-white);
+}
+
+.ps-badge.success {
+    background: var(--ps-gradient-success);
+}
+
+.ps-badge.warning {
+    background: var(--ps-gradient-warning);
+}
+
+.ps-badge.danger {
+    background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+}
+
+.ps-badge.secondary {
+    background: var(--ps-gray-medium);
+    color: var(--ps-black);
+}
+
+/* PlayStation Alert Styles */
+.ps-alert {
+    padding: 1rem 1.5rem;
+    border-radius: var(--ps-radius-medium);
+    margin-bottom: 1rem;
+    border-left: 4px solid;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.ps-alert.info {
+    background: rgba(0, 112, 209, 0.1);
+    border-left-color: var(--ps-blue-secondary);
+    color: var(--ps-blue-primary);
+}
+
+.ps-alert.success {
+    background: rgba(0, 212, 170, 0.1);
+    border-left-color: var(--ps-green);
+    color: #00A085;
+}
+
+.ps-alert.warning {
+    background: rgba(255, 107, 53, 0.1);
+    border-left-color: var(--ps-orange);
+    color: #D63031;
+}
+
+.ps-alert.danger {
+    background: rgba(231, 76, 60, 0.1);
+    border-left-color: #E74C3C;
+    color: #C0392B;
+}
+
+/* PlayStation Loading Spinner */
+.ps-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--ps-gray-medium);
+    border-top: 4px solid var(--ps-blue-primary);
+    border-radius: 50%;
+    animation: ps-spin 1s linear infinite;
+}
+
+@keyframes ps-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.ps-spinner.small {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+}
+
+.ps-spinner.large {
+    width: 60px;
+    height: 60px;
+    border-width: 6px;
+}
+
+/* PlayStation Progress Bar */
+.ps-progress {
+    width: 100%;
+    height: 12px;
+    background: var(--ps-gray-medium);
+    border-radius: var(--ps-radius-small);
+    overflow: hidden;
+    position: relative;
+}
+
+.ps-progress-fill {
+    height: 100%;
+    background: var(--ps-gradient-primary);
+    border-radius: var(--ps-radius-small);
+    transition: width var(--ps-transition-medium);
+    position: relative;
+    overflow: hidden;
+}
+
+.ps-progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background-image: linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.2) 25%,
+        transparent 25%,
+        transparent 50%,
+        rgba(255, 255, 255, 0.2) 50%,
+        rgba(255, 255, 255, 0.2) 75%,
+        transparent 75%,
+        transparent
+    );
+    background-size: 50px 50px;
+    animation: ps-progress-stripes 1s linear infinite;
+}
+
+@keyframes ps-progress-stripes {
+    0% { background-position: 0 0; }
+    100% { background-position: 50px 50px; }
+}
+
+/* PlayStation Glow Effects */
+.ps-glow {
+    box-shadow: var(--ps-shadow-glow);
+}
+
+.ps-glow-hover:hover {
+    box-shadow: var(--ps-shadow-glow);
+}
+
+/* PlayStation Animation Classes */
+.ps-fade-in {
+    animation: ps-fadeIn 0.5s ease-in-out;
+}
+
+@keyframes ps-fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.ps-slide-in-left {
+    animation: ps-slideInLeft 0.5s ease-out;
+}
+
+@keyframes ps-slideInLeft {
+    from { opacity: 0; transform: translateX(-50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.ps-slide-in-right {
+    animation: ps-slideInRight 0.5s ease-out;
+}
+
+@keyframes ps-slideInRight {
+    from { opacity: 0; transform: translateX(50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.ps-bounce {
+    animation: ps-bounce 0.6s ease-in-out;
+}
+
+@keyframes ps-bounce {
+    0%, 20%, 53%, 80%, 100% { transform: translate3d(0, 0, 0); }
+    40%, 43% { transform: translate3d(0, -10px, 0); }
+    70% { transform: translate3d(0, -5px, 0); }
+    90% { transform: translate3d(0, -2px, 0); }
+}
+
+/* PlayStation Utility Classes */
+.ps-text-primary { color: var(--ps-blue-primary); }
+.ps-text-secondary { color: var(--ps-blue-secondary); }
+.ps-text-success { color: var(--ps-green); }
+.ps-text-warning { color: var(--ps-orange); }
+.ps-text-danger { color: #E74C3C; }
+.ps-text-muted { color: var(--ps-gray-dark); }
+
+.ps-bg-primary { background: var(--ps-gradient-primary); }
+.ps-bg-secondary { background: var(--ps-gradient-secondary); }
+.ps-bg-success { background: var(--ps-gradient-success); }
+.ps-bg-warning { background: var(--ps-gradient-warning); }
+.ps-bg-light { background: var(--ps-gray-light); }
+
+.ps-border-primary { border-color: var(--ps-blue-primary); }
+.ps-border-secondary { border-color: var(--ps-blue-secondary); }
+.ps-border-success { border-color: var(--ps-green); }
+.ps-border-warning { border-color: var(--ps-orange); }
+
+.ps-shadow-sm { box-shadow: var(--ps-shadow-small); }
+.ps-shadow-md { box-shadow: var(--ps-shadow-medium); }
+.ps-shadow-lg { box-shadow: var(--ps-shadow-large); }
+
+.ps-rounded-sm { border-radius: var(--ps-radius-small); }
+.ps-rounded-md { border-radius: var(--ps-radius-medium); }
+.ps-rounded-lg { border-radius: var(--ps-radius-large); }
+.ps-rounded-pill { border-radius: var(--ps-radius-pill); }
+
+/* PlayStation Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ps-gray-light: #2C3E50;
+        --ps-gray-medium: #34495E;
+        --ps-white: #ECF0F1;
+        --ps-black: #2C3E50;
+    }
+    
+    body {
+        background: linear-gradient(135deg, #2C3E50 0%, #34495E 100%);
+        color: var(--ps-white);
+    }
+    
+    .section-card, .dashboard-card {
+        background: var(--ps-gray-light);
+        border-color: var(--ps-gray-medium);
+        color: var(--ps-white);
+    }
+    
+    .ps-input, .ps-textarea, .ps-select {
+        background: var(--ps-gray-medium);
+        border-color: var(--ps-gray-dark);
+        color: var(--ps-white);
+    }
+}
+
+/* PlayStation Console-Specific Styling */
+.console-ps5 {
+    border-left: 4px solid var(--ps-blue-primary);
+    background: linear-gradient(135deg, rgba(0, 48, 135, 0.1) 0%, rgba(0, 112, 209, 0.05) 100%);
+}
+
+.console-xbox {
+    border-left: 4px solid #107C10;
+    background: linear-gradient(135deg, rgba(16, 124, 16, 0.1) 0%, rgba(16, 124, 16, 0.05) 100%);
+}
+
+.console-nintendo {
+    border-left: 4px solid #E60012;
+    background: linear-gradient(135deg, rgba(230, 0, 18, 0.1) 0%, rgba(230, 0, 18, 0.05) 100%);
+}
+
+/* PlayStation Achievement Styles */
+.ps-achievement {
+    background: var(--ps-gradient-primary);
+    color: var(--ps-white);
+    padding: 1rem;
+    border-radius: var(--ps-radius-medium);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    animation: ps-bounce 0.6s ease-in-out;
+    box-shadow: var(--ps-shadow-glow);
+}
+
+.ps-achievement-icon {
+    font-size: 2rem;
+    animation: ps-spin 2s linear infinite;
+}
+
+.ps-achievement-text {
+    flex: 1;
+}
+
+.ps-achievement-title {
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+}
+
+.ps-achievement-description {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}

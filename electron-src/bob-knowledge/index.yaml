@@ -1,0 +1,20 @@
+schema_version: 1
+apps:
+  report-app:
+    names: [Reports App, MLB Reports Suite]
+    guides: [reports-setup-guide.md, reports-patch-guide.md]
+  mlb-reports-lite:
+    names: [Reports App Lite, MLB Reports Lite]
+    guides: [reports-setup-guide.md, reports-patch-guide.md, reports-lite-notes.md]
+  testrun-app:
+    names: [TestRun App, PlayStation QA Automation Suite]
+    guides: [testrun-user-guide.md, universal-patcher-guide.md]
+  playstation-qa-automation-suite:
+    names: [TestRun App, PlayStation QA Automation Suite]
+    guides: [testrun-user-guide.md, universal-patcher-guide.md]
+  headcount-app:
+    names: [Headcount App, MLB Headcount Dashboard]
+    guides: [headcount-user-guide.md, universal-patcher-guide.md]
+  mlb-headcount-dashboard:
+    names: [Headcount App, MLB Headcount Dashboard]
+    guides: [headcount-user-guide.md, universal-patcher-guide.md]

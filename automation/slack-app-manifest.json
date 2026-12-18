@@ -1,0 +1,29 @@
+{
+  "_metadata": {
+    "major_version": 1,
+    "minor_version": 1
+  },
+  "display_information": {
+    "name": "TestRun Smoke Announcer",
+    "description": "Posts verified MLB27 full or Tech Test smoke-plan links from the TestRun AWS worker.",
+    "background_color": "#173252"
+  },
+  "features": {
+    "bot_user": {
+      "display_name": "TestRun Smoke Announcer",
+      "always_online": false
+    }
+  },
+  "oauth_config": {
+    "scopes": {
+      "bot": [
+        "chat:write"
+      ]
+    }
+  },
+  "settings": {
+    "org_deploy_enabled": true,
+    "socket_mode_enabled": false,
+    "token_rotation_enabled": false
+  }
+}

@@ -1,0 +1,1266 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "TestRun email smoke intake, durable queue and least-privilege worker access. No mailbox or TestRail secrets in this template.",
+  "Parameters": {
+    "Bucket": {
+      "Type": "String"
+    },
+    "IntakeCodeKey": {
+      "Type": "String"
+    },
+    "Enabled": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": [
+        "true",
+        "false"
+      ]
+    },
+    "WorkerMode": {
+      "Type": "String",
+      "Default": "relay",
+      "AllowedValues": [
+        "relay",
+        "direct"
+      ]
+    },
+    "WorkerRoleName": {
+      "Type": "String",
+      "Default": "mlb-roi-dashboard-role"
+    },
+    "SlackDeliveryMode": {
+      "Type": "String",
+      "Default": "aws",
+      "AllowedValues": [
+        "flow",
+        "aws",
+        "off"
+      ]
+    },
+    "SlackAppApproved": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": [
+        "true",
+        "false"
+      ]
+    },
+    "MailRecipient": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[a-z0-9][a-z0-9._+-]{0,63}@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\\.[a-z]{2,63}$",
+      "MaxLength": 254,
+      "Description": "A dedicated, approved email address on an SES receiving domain."
+    },
+    "MailRuleSet": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}[a-zA-Z0-9]$|^[a-zA-Z0-9]$",
+      "MaxLength": 64,
+      "Description": "The existing active SES receipt rule set; this stack will not change the active set."
+    }
+  },
+  "Rules": {
+    "MailParametersPaired": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Or": [
+              {
+                "Fn::And": [
+                  {
+                    "Fn::Equals": [
+                      {
+                        "Ref": "MailRecipient"
+                      },
+                      ""
+                    ]
+                  },
+                  {
+                    "Fn::Equals": [
+                      {
+                        "Ref": "MailRuleSet"
+                      },
+                      ""
+                    ]
+                  }
+                ]
+              },
+              {
+                "Fn::And": [
+                  {
+                    "Fn::Not": [
+                      {
+                        "Fn::Equals": [
+                          {
+                            "Ref": "MailRecipient"
+                          },
+                          ""
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "Fn::Not": [
+                      {
+                        "Fn::Equals": [
+                          {
+                            "Ref": "MailRuleSet"
+                          },
+                          ""
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "MailRecipient and MailRuleSet must both be provided or both remain empty."
+        }
+      ]
+    }
+  },
+  "Conditions": {
+    "SlackDeliveryActive": {
+      "Fn::And": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "SlackDeliveryMode"
+            },
+            "aws"
+          ]
+        },
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "SlackAppApproved"
+            },
+            "true"
+          ]
+        },
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "Enabled"
+            },
+            "true"
+          ]
+        }
+      ]
+    },
+    "DirectWorker": {
+      "Fn::Equals": [
+        {
+          "Ref": "WorkerMode"
+        },
+        "direct"
+      ]
+    },
+    "MailConfigured": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "MailRecipient"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "MailPollActive": {
+      "Fn::And": [
+        {
+          "Condition": "MailConfigured"
+        },
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "Enabled"
+            },
+            "true"
+          ]
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "IngestSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Name": "testrun-automation/ingest",
+        "GenerateSecretString": {
+          "GenerateStringKey": "key",
+          "SecretStringTemplate": "{}",
+          "PasswordLength": 48,
+          "ExcludePunctuation": true
+        }
+      }
+    },
+    "TestRailSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Name": "testrun-automation/testrail",
+        "SecretString": "{}"
+      }
+    },
+    "WorkerSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Name": "testrun-automation/worker",
+        "GenerateSecretString": {
+          "GenerateStringKey": "key",
+          "SecretStringTemplate": "{}",
+          "PasswordLength": 48,
+          "ExcludePunctuation": true
+        }
+      }
+    },
+    "RoiSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Name": "testrun-automation/roi",
+        "SecretString": "{}"
+      }
+    },
+    "DeadLetterQueue": {
+      "Type": "AWS::SQS::Queue",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "QueueName": "testrun-email-smokes-review.fifo",
+        "FifoQueue": true,
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600
+      }
+    },
+    "Queue": {
+      "Type": "AWS::SQS::Queue",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "QueueName": "testrun-email-smokes.fifo",
+        "FifoQueue": true,
+        "SqsManagedSseEnabled": true,
+        "VisibilityTimeout": 180,
+        "MessageRetentionPeriod": 345600,
+        "RedrivePolicy": {
+          "deadLetterTargetArn": {
+            "Fn::GetAtt": [
+              "DeadLetterQueue",
+              "Arn"
+            ]
+          },
+          "maxReceiveCount": 30
+        }
+      }
+    },
+    "IntakeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "TestRunIntake",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:PutObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::${Bucket}/testrun-automation/state/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:ListBucket"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::${Bucket}"
+                  },
+                  "Condition": {
+                    "StringLike": {
+                      "s3:prefix": "testrun-automation/state/*"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "secretsmanager:GetSecretValue"
+                  ],
+                  "Resource": [
+                    {
+                      "Ref": "IngestSecret"
+                    },
+                    {
+                      "Ref": "WorkerSecret"
+                    },
+                    {
+                      "Ref": "RoiSecret"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "sqs:SendMessage"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Queue",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Logs",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Fn::If": [
+                    "MailConfigured",
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:DeleteObject"
+                      ],
+                      "Resource": {
+                        "Fn::Sub": "arn:${AWS::Partition}:s3:::${MailBucket}/inbound/*"
+                      }
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "MailConfigured",
+                    {
+                      "Effect": "Allow",
+                      "Action": "s3:ListBucket",
+                      "Resource": {
+                        "Fn::Sub": "arn:${AWS::Partition}:s3:::${MailBucket}"
+                      }
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "WorkerPolicy": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Condition": "DirectWorker",
+      "Properties": {
+        "Description": "Scoped access for the future dedicated TestRun EC2 worker",
+        "Roles": [
+          {
+            "Ref": "WorkerRoleName"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "sqs:ReceiveMessage",
+                "sqs:DeleteMessage",
+                "sqs:ChangeMessageVisibility",
+                "sqs:GetQueueAttributes"
+              ],
+              "Resource": {
+                "Fn::GetAtt": [
+                  "Queue",
+                  "Arn"
+                ]
+              }
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:GetObject",
+                "s3:GetObjectVersion"
+              ],
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:s3:::${Bucket}/testrun-automation/*"
+              }
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:PutObject"
+              ],
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:s3:::${Bucket}/testrun-automation/state/*"
+              }
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:ListBucket"
+              ],
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:s3:::${Bucket}"
+              },
+              "Condition": {
+                "StringLike": {
+                  "s3:prefix": "testrun-automation/state/*"
+                }
+              }
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "secretsmanager:GetSecretValue"
+              ],
+              "Resource": [
+                {
+                  "Ref": "TestRailSecret"
+                },
+                {
+                  "Ref": "RoiSecret"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "Logs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/testrun-email-smokes-intake",
+        "RetentionInDays": 30
+      }
+    },
+    "Intake": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "testrun-email-smokes-intake",
+        "Runtime": "python3.13",
+        "Handler": "intake.lambda_handler",
+        "Timeout": 30,
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "IntakeRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "Bucket"
+          },
+          "S3Key": {
+            "Ref": "IntakeCodeKey"
+          }
+        },
+        "Environment": {
+          "Variables": {
+            "TESTRUN_BUCKET": {
+              "Ref": "Bucket"
+            },
+            "TESTRUN_QUEUE_URL": {
+              "Ref": "Queue"
+            },
+            "TESTRUN_ENABLED": {
+              "Ref": "Enabled"
+            },
+            "TESTRUN_WORKER_MODE": {
+              "Ref": "WorkerMode"
+            },
+            "TESTRUN_SLACK_MODE": {
+              "Ref": "SlackDeliveryMode"
+            },
+            "TESTRUN_MAIL_RECIPIENT": {
+              "Ref": "MailRecipient"
+            },
+            "TESTRUN_MAIL_BUCKET": {
+              "Fn::If": [
+                "MailConfigured",
+                {
+                  "Ref": "MailBucket"
+                },
+                ""
+              ]
+            }
+          }
+        }
+      }
+    },
+    "Api": {
+      "Type": "AWS::ApiGatewayV2::Api",
+      "Properties": {
+        "Name": "TestRun Morning Smokes",
+        "ProtocolType": "HTTP"
+      }
+    },
+    "Integration": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::GetAtt": [
+            "Intake",
+            "Arn"
+          ]
+        },
+        "PayloadFormatVersion": "2.0"
+      }
+    },
+    "Route": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "ANY /{proxy+}",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "Stage": {
+      "Type": "AWS::ApiGatewayV2::Stage",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "StageName": "$default",
+        "AutoDeploy": true
+      }
+    },
+    "ApiPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Intake"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/*"
+        }
+      }
+    },
+    "BobLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/testrun-smoke-bob",
+        "RetentionInDays": 30
+      }
+    },
+    "BobRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "VerifiedTestRunRecovery",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::${Bucket}/testrun-automation/recovery/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::${Bucket}/testrun-automation/bob/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "lambda:GetFunction",
+                    "lambda:UpdateFunctionCode",
+                    "lambda:UpdateFunctionConfiguration",
+                    "lambda:CreateFunction",
+                    "lambda:AddPermission",
+                    "lambda:GetFunctionConfiguration"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:testrun-email-smokes-intake"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:testrun-email-smokes-slack"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "iam:PassRole"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "IntakeRole",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "SlackRole",
+                        "Arn"
+                      ]
+                    }
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "iam:PassedToService": "lambda.amazonaws.com"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "BobLogs",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Bob": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "testrun-smoke-bob",
+        "Runtime": "python3.13",
+        "Handler": "bob_watchdog.lambda_handler",
+        "Timeout": 120,
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "BobRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "Bucket"
+          },
+          "S3Key": {
+            "Ref": "IntakeCodeKey"
+          }
+        }
+      }
+    },
+    "BobSchedule": {
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "ScheduleExpression": "rate(5 minutes)",
+        "State": "ENABLED",
+        "Targets": [
+          {
+            "Arn": {
+              "Fn::GetAtt": [
+                "Bob",
+                "Arn"
+              ]
+            },
+            "Id": "TestRunBob"
+          }
+        ]
+      }
+    },
+    "BobPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Bob"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "BobSchedule",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "SlackSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Name": "testrun-automation/slack",
+        "Description": "Approved TestRun Slack bot; no CLI user credentials",
+        "SecretString": "{}"
+      }
+    },
+    "SlackLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/testrun-email-smokes-slack",
+        "RetentionInDays": 30
+      }
+    },
+    "SlackRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "ApprovedTestRunSlackDelivery",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:PutObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::${Bucket}/testrun-automation/state/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:ListBucket"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::${Bucket}"
+                  },
+                  "Condition": {
+                    "StringLike": {
+                      "s3:prefix": "testrun-automation/state/*"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "secretsmanager:GetSecretValue"
+                  ],
+                  "Resource": {
+                    "Ref": "SlackSecret"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "SlackLogs",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "SlackDelivery": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "testrun-email-smokes-slack",
+        "Runtime": "python3.13",
+        "Handler": "slack_delivery.lambda_handler",
+        "Timeout": 40,
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "SlackRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "Bucket"
+          },
+          "S3Key": {
+            "Ref": "IntakeCodeKey"
+          }
+        },
+        "Environment": {
+          "Variables": {
+            "TESTRUN_BUCKET": {
+              "Ref": "Bucket"
+            },
+            "TESTRUN_ENABLED": {
+              "Ref": "Enabled"
+            },
+            "TESTRUN_SLACK_MODE": {
+              "Ref": "SlackDeliveryMode"
+            },
+            "TESTRUN_SLACK_APPROVED": {
+              "Ref": "SlackAppApproved"
+            }
+          }
+        }
+      }
+    },
+    "SlackSchedule": {
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "ScheduleExpression": "rate(5 minutes)",
+        "State": {
+          "Fn::If": [
+            "SlackDeliveryActive",
+            "ENABLED",
+            "DISABLED"
+          ]
+        },
+        "Targets": [
+          {
+            "Arn": {
+              "Fn::GetAtt": [
+                "SlackDelivery",
+                "Arn"
+              ]
+            },
+            "Id": "TestRunApprovedSlackDelivery"
+          }
+        ]
+      }
+    },
+    "SlackPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "SlackDelivery"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "SlackSchedule",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "MailBucket": {
+      "Type": "AWS::S3::Bucket",
+      "Condition": "MailConfigured",
+      "DeletionPolicy": "RetainExceptOnCreate",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BucketName": {
+          "Fn::Sub": "testrun-smoke-mail-${AWS::AccountId}-${AWS::Region}"
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        },
+        "OwnershipControls": {
+          "Rules": [
+            {
+              "ObjectOwnership": "BucketOwnerEnforced"
+            }
+          ]
+        },
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "Id": "ExpireStaging",
+              "Status": "Enabled",
+              "Prefix": "inbound/",
+              "ExpirationInDays": 1
+            }
+          ]
+        }
+      }
+    },
+    "MailBucketPolicy": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Condition": "MailConfigured",
+      "Properties": {
+        "Bucket": {
+          "Ref": "MailBucket"
+        },
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "AllowOnlyDesignatedReceiptRule",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ses.amazonaws.com"
+              },
+              "Action": "s3:PutObject",
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:s3:::${MailBucket}/inbound/*"
+              },
+              "Condition": {
+                "StringEquals": {
+                  "AWS:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  },
+                  "AWS:SourceArn": {
+                    "Fn::Sub": "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:receipt-rule-set/${MailRuleSet}:receipt-rule/testrun-smoke-redirect"
+                  }
+                }
+              }
+            },
+            {
+              "Sid": "DenyInsecureTransport",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:s3:::${MailBucket}"
+                },
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:s3:::${MailBucket}/*"
+                }
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false",
+                  "aws:PrincipalIsAWSService": "false"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "MailPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Condition": "MailConfigured",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Ref": "Intake"
+        },
+        "Principal": "ses.amazonaws.com",
+        "SourceAccount": {
+          "Ref": "AWS::AccountId"
+        },
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:receipt-rule-set/${MailRuleSet}:receipt-rule/testrun-smoke-redirect"
+        }
+      }
+    },
+    "MailReceiptRule": {
+      "Type": "AWS::SES::ReceiptRule",
+      "Condition": "MailConfigured",
+      "DependsOn": [
+        "MailBucketPolicy",
+        "MailPermission"
+      ],
+      "Properties": {
+        "RuleSetName": {
+          "Ref": "MailRuleSet"
+        },
+        "Rule": {
+          "Name": "testrun-smoke-redirect",
+          "Enabled": true,
+          "Recipients": [
+            {
+              "Ref": "MailRecipient"
+            }
+          ],
+          "TlsPolicy": "Require",
+          "ScanEnabled": true,
+          "Actions": [
+            {
+              "S3Action": {
+                "BucketName": {
+                  "Ref": "MailBucket"
+                },
+                "ObjectKeyPrefix": "inbound/"
+              }
+            },
+            {
+              "LambdaAction": {
+                "FunctionArn": {
+                  "Fn::GetAtt": [
+                    "Intake",
+                    "Arn"
+                  ]
+                },
+                "InvocationType": "Event"
+              }
+            },
+            {
+              "StopAction": {
+                "Scope": "RuleSet"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "MailScheduleGroup": {
+      "Type": "AWS::Scheduler::ScheduleGroup",
+      "Condition": "MailConfigured",
+      "Properties": {
+        "Name": "testrun-smoke-mail"
+      }
+    },
+    "MailScheduleRole": {
+      "Type": "AWS::IAM::Role",
+      "Condition": "MailConfigured",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "scheduler.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  }
+                },
+                "ArnEquals": {
+                  "aws:SourceArn": {
+                    "Fn::GetAtt": [
+                      "MailScheduleGroup",
+                      "Arn"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "InvokeTestRunMailPoll",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "lambda:InvokeFunction",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Intake",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "MailSchedule": {
+      "Type": "AWS::Scheduler::Schedule",
+      "Condition": "MailConfigured",
+      "Properties": {
+        "Name": "testrun-smoke-mail-poll",
+        "GroupName": {
+          "Ref": "MailScheduleGroup"
+        },
+        "ScheduleExpression": "cron(0/5 8-9 * * ? *)",
+        "ScheduleExpressionTimezone": "America/Los_Angeles",
+        "FlexibleTimeWindow": {
+          "Mode": "OFF"
+        },
+        "State": {
+          "Fn::If": [
+            "MailPollActive",
+            "ENABLED",
+            "DISABLED"
+          ]
+        },
+        "Target": {
+          "Arn": {
+            "Fn::GetAtt": [
+              "Intake",
+              "Arn"
+            ]
+          },
+          "RoleArn": {
+            "Fn::GetAtt": [
+              "MailScheduleRole",
+              "Arn"
+            ]
+          },
+          "Input": "{\"testrunMailPoll\":1}",
+          "RetryPolicy": {
+            "MaximumEventAgeInSeconds": 240,
+            "MaximumRetryAttempts": 2
+          }
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "ApiUrl": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Api",
+          "ApiEndpoint"
+        ]
+      }
+    },
+    "ApiId": {
+      "Value": {
+        "Ref": "Api"
+      }
+    },
+    "QueueUrl": {
+      "Value": {
+        "Ref": "Queue"
+      }
+    },
+    "IntakeRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "IntakeRole",
+          "Arn"
+        ]
+      }
+    },
+    "SlackRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "SlackRole",
+          "Arn"
+        ]
+      }
+    },
+    "SlackScheduleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "SlackSchedule",
+          "Arn"
+        ]
+      }
+    },
+    "MailBucket": {
+      "Condition": "MailConfigured",
+      "Value": {
+        "Ref": "MailBucket"
+      }
+    },
+    "MailScheduleArn": {
+      "Condition": "MailConfigured",
+      "Value": {
+        "Fn::GetAtt": [
+          "MailSchedule",
+          "Arn"
+        ]
+      }
+    }
+  }
+}

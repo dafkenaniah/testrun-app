@@ -1,0 +1,31 @@
+{
+  "source_runtime_version": "1.0.41",
+  "underlying_package_version": "1.0.2",
+  "baseline_asar_sha256": "196838970ed8348f3bf7d2fffd79bae4ac1dc8eea615a702766351f85aecc9ce",
+  "source": "Current patched Windows runtime; unpacked application and Python source only.",
+  "credentials_and_user_profiles_copied": false,
+  "python_source_hashes": {
+    "abugs26.py": "ea083640cf5a5054afbde5cf23a871475cc18595ee082aafe665b54261cb43c9",
+    "bbugs26.py": "6e3be6c3e4395408889e723b9530a7b556c3818ffffe9d7e634df9de98c11bc6",
+    "cbugs26.py": "c9472e73037fa476f6ab8750225a2430cf9cfc2905ee8abfeb5ef1ca8fe421cf",
+    "create_smoke_tests.py": "bc746261bbeb7ae938c2827e925eb5f2fb9ac15c647a90326590f3e8bdc536bc",
+    "diagnose_jira.py": "7bef824f19a9c6a7c017a114188a35bae11317b493c4b5e206fac0011d7492ed",
+    "fix_list_build.py": "b6005534a858902ddba006d7d002a14036afc6ac71c643bf233ba9d0dd385b27",
+    "fix_list_testrail_import.py": "7d0ec683676c5b72f77c4e92bb35f5061d8ec381fd35f487b109432a1a16d3f6",
+    "google_ai.py": "5d1bf3e8d2669afc50f087677a2e2ff9a370f4b1daf873c8019a169bcedf5c2b",
+    "jira_export.py": "8d5579ee1c92cbd8cdaae9eb3273535140907ccf1320d7e1e226a3dea818918c",
+    "jira_exporta.py": "0a373c01aca5280ec0a11c071308d143a709891d2442f8f91cbb2a1b96701479",
+    "mlb26smokes.py": "10b0c7254881eebe30ce53773522f6db570af5062fa510e2a0beec787c4d30c0",
+    "preview_jira_export.py": "4d3434662003a01ce11a3ceaf267589057df9b4fd4e5524b8a659eb588e8a5f3",
+    "secret_config.py": "83a19488165413a5ff98a807651e83941af16dcb545d31f01f9d3b022a2bfc42",
+    "sie_gateway.py": "b9a40d6c403005cf68d4e3f20f734498d744035b57fb4dbe320e4d40a5f4997b",
+    "testrail.py": "0f3d5b037a5088574c2265b183bfad0c88e45661827f5a6b6fe49224c1444fe2",
+    "testrail_import.py": "f288d240e97d3532462d67057187aac83b0a4c68d7e140809cf0ed6ead19ce8b",
+    "test_design_csv_build.py": "413df48814c82f0bad3633f54f5f7ba0ebac999bb060f2bc5a6171425cdf8743",
+    "test_design_testrail_import.py": "0fe886f68440daca13ebf4d22f4182d9fa4e45863d937847cbf4d83c49b71688",
+    "usage_client.py": "48fa77bd37ad2e8c42837a11a035b86370ecd6cb3766c1e756ead9b3f272d4fe",
+    "usage_exporter.py": "4567768c82ef206963c080ef147eddbc3a52cd3974a05a3664d05175eab39c18",
+    "usage_server.py": "1c9d02ff81054775b3cc0037b2f944465e734becb279aa58d4dc92644214889f",
+    "validate_jql.py": "682a799745654699df5b530f65eebfc09c54b0bd23ea7d014adce803370f28b3"
+  }
+}

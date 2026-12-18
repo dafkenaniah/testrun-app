@@ -1,0 +1,444 @@
+{
+  "name": "TestRun Morning Build Smokes",
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "ApiUrl": {
+        "type": "String",
+        "defaultValue": "SET_DEPLOYED_API_URL_WITHOUT_TRAILING_SLASH"
+      },
+      "IngestKey": {
+        "type": "SecureString"
+      },
+      "$connections": {
+        "type": "Object",
+        "defaultValue": {}
+      },
+      "$authentication": {
+        "type": "SecureObject",
+        "defaultValue": {}
+      }
+    },
+    "triggers": {
+      "Every_five_minutes_8_to_10_Pacific": {
+        "type": "Recurrence",
+        "recurrence": {
+          "frequency": "Day",
+          "interval": 1,
+          "timeZone": "Pacific Standard Time",
+          "schedule": {
+            "hours": [
+              8,
+              9
+            ],
+            "minutes": [
+              0,
+              5,
+              10,
+              15,
+              20,
+              25,
+              30,
+              35,
+              40,
+              45,
+              50,
+              55
+            ]
+          }
+        },
+        "runtimeConfiguration": {
+          "concurrency": {
+            "runs": 1,
+            "maximumWaitingRuns": 10
+          }
+        }
+      }
+    },
+    "actions": {
+      "Status": {
+        "type": "Http",
+        "inputs": {
+          "method": "GET",
+          "uri": "@concat(parameters('ApiUrl'), '/status')",
+          "headers": {
+            "x-testrun-key": "@parameters('IngestKey')"
+          },
+          "retryPolicy": {
+            "type": "none"
+          }
+        },
+        "runAfter": {},
+        "runtimeConfiguration": {
+          "secureData": {
+            "properties": [
+              "inputs",
+              "outputs"
+            ]
+          }
+        }
+      },
+      "Initialize_status": {
+        "type": "InitializeVariable",
+        "runAfter": {
+          "Status": [
+            "Succeeded"
+          ]
+        },
+        "inputs": {
+          "variables": [
+            {
+              "name": "Status",
+              "type": "object",
+              "value": "@body('Status')"
+            }
+          ]
+        }
+      },
+      "If_active": {
+        "type": "If",
+        "runAfter": {
+          "Initialize_status": [
+            "Succeeded"
+          ]
+        },
+        "expression": "@and(variables('Status')?['enabled'], variables('Status')?['inWindow'], not(variables('Status')?['done']), not(variables('Status')?['requiresReview']))",
+        "actions": {
+          "If_check_mail": {
+            "type": "If",
+            "expression": "@variables('Status')?['canCheckMail']",
+            "runAfter": {},
+            "actions": {
+              "Get_emails": {
+                "type": "OpenApiConnection",
+                "runAfter": {},
+                "inputs": {
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                    "connectionName": "shared_office365",
+                    "operationId": "GetEmailsV3"
+                  },
+                  "authentication": "@parameters('$authentication')",
+                  "parameters": {
+                    "folderPath": "Inbox",
+                    "fetchOnlyUnread": false,
+                    "includeAttachments": false,
+                    "top": 100,
+                    "searchQuery": "@concat('(from:cody.sheppard@sony.com OR from:alan.phelps@sony.com) AND received>=', formatDateTime(convertTimeZone(utcNow(), 'UTC', 'Pacific Standard Time'), 'yyyy-MM-dd'))"
+                  }
+                },
+                "runtimeConfiguration": {
+                  "secureData": {
+                    "properties": [
+                      "inputs",
+                      "outputs"
+                    ]
+                  }
+                }
+              },
+              "Filter_today": {
+                "type": "Query",
+                "runAfter": {
+                  "Get_emails": [
+                    "Succeeded"
+                  ]
+                },
+                "inputs": {
+                  "from": "@body('Get_emails')?['value']",
+                  "where": "@and(greaterOrEquals(ticks(item()?['receivedDateTime']), ticks(convertTimeZone(startOfDay(convertTimeZone(utcNow(), 'UTC', 'Pacific Standard Time')), 'Pacific Standard Time', 'UTC'))), or(startsWith(replace(toLower(coalesce(item()?['subject'], '')), 'mlb 27', 'mlb27'), 'new mlb27 '), startsWith(replace(toLower(coalesce(item()?['subject'], '')), 'mlb 27', 'mlb27'), 'mlb27 ')), contains(toLower(coalesce(item()?['subject'], '')), 'build'), or(contains(toLower(coalesce(item()?['subject'], '')), 'ready for test'), contains(toLower(coalesce(item()?['subject'], '')), 'ready for tech test'), contains(toLower(coalesce(item()?['subject'], '')), 'ready for tech-test')))"
+                }
+              },
+              "If_mail_found": {
+                "type": "If",
+                "runAfter": {
+                  "Filter_today": [
+                    "Succeeded"
+                  ]
+                },
+                "expression": "@greater(length(body('Filter_today')), 0)",
+                "actions": {
+                  "Latest_mail": {
+                    "type": "Compose",
+                    "runAfter": {},
+                    "inputs": "@last(sort(body('Filter_today'), 'receivedDateTime'))"
+                  },
+                  "Queue_build": {
+                    "type": "Http",
+                    "inputs": {
+                      "method": "POST",
+                      "uri": "@concat(parameters('ApiUrl'), '/notify')",
+                      "headers": {
+                        "x-testrun-key": "@parameters('IngestKey')"
+                      },
+                      "retryPolicy": {
+                        "type": "none"
+                      },
+                      "body": {
+                        "sender": "@outputs('Latest_mail')?['from']",
+                        "subject": "@outputs('Latest_mail')?['subject']",
+                        "body": "@outputs('Latest_mail')?['body']",
+                        "messageId": "@outputs('Latest_mail')?['id']",
+                        "receivedAt": "@outputs('Latest_mail')?['receivedDateTime']"
+                      }
+                    },
+                    "runAfter": {
+                      "Latest_mail": [
+                        "Succeeded"
+                      ]
+                    },
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs",
+                          "outputs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "actions": {}
+                }
+              }
+            },
+            "else": {
+              "actions": {}
+            }
+          },
+          "Wait_for_worker": {
+            "type": "Until",
+            "runAfter": {
+              "If_check_mail": [
+                "Succeeded"
+              ]
+            },
+            "expression": "@or(equals(variables('Status')?['status'], 'awaiting_slack'), variables('Status')?['done'], variables('Status')?['requiresReview'], equals(variables('Status')?['status'], 'waiting'), and(not(variables('Status')?['inWindow']), not(equals(variables('Status')?['status'], 'creating'))))",
+            "limit": {
+              "count": 45,
+              "timeout": "PT15M"
+            },
+            "actions": {
+              "Refresh_status": {
+                "type": "Http",
+                "inputs": {
+                  "method": "GET",
+                  "uri": "@concat(parameters('ApiUrl'), '/status')",
+                  "headers": {
+                    "x-testrun-key": "@parameters('IngestKey')"
+                  },
+                  "retryPolicy": {
+                    "type": "none"
+                  }
+                },
+                "runAfter": {},
+                "runtimeConfiguration": {
+                  "secureData": {
+                    "properties": [
+                      "inputs",
+                      "outputs"
+                    ]
+                  }
+                }
+              },
+              "Save_status": {
+                "type": "SetVariable",
+                "runAfter": {
+                  "Refresh_status": [
+                    "Succeeded"
+                  ]
+                },
+                "inputs": {
+                  "name": "Status",
+                  "value": "@body('Refresh_status')"
+                }
+              },
+              "Wait": {
+                "type": "Wait",
+                "runAfter": {
+                  "Save_status": [
+                    "Succeeded"
+                  ]
+                },
+                "inputs": {
+                  "interval": {
+                    "count": 20,
+                    "unit": "Second"
+                  }
+                }
+              }
+            }
+          },
+          "If_verified": {
+            "type": "If",
+            "runAfter": {
+              "Wait_for_worker": [
+                "Succeeded"
+              ]
+            },
+            "expression": "@and(equals(variables('Status')?['status'], 'awaiting_slack'), not(variables('Status')?['requiresReview']))",
+            "actions": {
+              "Each_channel": {
+                "type": "Foreach",
+                "foreach": "@variables('Status')?['pendingChannels']",
+                "runAfter": {},
+                "runtimeConfiguration": {
+                  "concurrency": {
+                    "repetitions": 1
+                  }
+                },
+                "actions": {
+                  "Claim_delivery": {
+                    "type": "Http",
+                    "inputs": {
+                      "method": "POST",
+                      "uri": "@concat(parameters('ApiUrl'), '/slack/claim')",
+                      "headers": {
+                        "x-testrun-key": "@parameters('IngestKey')"
+                      },
+                      "retryPolicy": {
+                        "type": "none"
+                      },
+                      "body": {
+                        "jobKey": "@variables('Status')?['jobKey']",
+                        "channel": "@items('Each_channel')"
+                      }
+                    },
+                    "runAfter": {},
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs",
+                          "outputs"
+                        ]
+                      }
+                    }
+                  },
+                  "If_claimed": {
+                    "type": "If",
+                    "runAfter": {
+                      "Claim_delivery": [
+                        "Succeeded"
+                      ]
+                    },
+                    "expression": "@body('Claim_delivery')?['post']",
+                    "actions": {
+                      "Post_message": {
+                        "type": "OpenApiConnection",
+                        "runAfter": {},
+                        "inputs": {
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_slack",
+                            "connectionName": "shared_slack",
+                            "operationId": "PostMessage_V2"
+                          },
+                          "authentication": "@parameters('$authentication')",
+                          "parameters": {
+                            "channel": "@items('Each_channel')",
+                            "text": "@body('Claim_delivery')?['message']",
+                            "as_user": true,
+                            "mrkdwn": true,
+                            "unfurl_links": false,
+                            "unfurl_media": false
+                          },
+                          "retryPolicy": {
+                            "type": "none"
+                          }
+                        }
+                      },
+                      "Acknowledge_delivery": {
+                        "type": "Http",
+                        "inputs": {
+                          "method": "POST",
+                          "uri": "@concat(parameters('ApiUrl'), '/slack/ack')",
+                          "headers": {
+                            "x-testrun-key": "@parameters('IngestKey')"
+                          },
+                          "retryPolicy": {
+                            "type": "none"
+                          },
+                          "body": {
+                            "jobKey": "@variables('Status')?['jobKey']",
+                            "channel": "@items('Each_channel')",
+                            "deliveryId": "@body('Claim_delivery')?['deliveryId']"
+                          }
+                        },
+                        "runAfter": {
+                          "Post_message": [
+                            "Succeeded"
+                          ]
+                        },
+                        "runtimeConfiguration": {
+                          "secureData": {
+                            "properties": [
+                              "inputs",
+                              "outputs"
+                            ]
+                          }
+                        }
+                      },
+                      "Flag_failed_delivery": {
+                        "type": "Http",
+                        "inputs": {
+                          "method": "POST",
+                          "uri": "@concat(parameters('ApiUrl'), '/slack/fail')",
+                          "headers": {
+                            "x-testrun-key": "@parameters('IngestKey')"
+                          },
+                          "retryPolicy": {
+                            "type": "none"
+                          },
+                          "body": {
+                            "jobKey": "@variables('Status')?['jobKey']",
+                            "channel": "@items('Each_channel')",
+                            "deliveryId": "@body('Claim_delivery')?['deliveryId']"
+                          }
+                        },
+                        "runAfter": {
+                          "Post_message": [
+                            "Failed",
+                            "TimedOut"
+                          ]
+                        },
+                        "runtimeConfiguration": {
+                          "secureData": {
+                            "properties": [
+                              "inputs",
+                              "outputs"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {}
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "actions": {}
+            }
+          }
+        },
+        "else": {
+          "actions": {}
+        }
+      }
+    }
+  },
+  "connectionReferences": {
+    "shared_office365": {
+      "api": {
+        "name": "shared_office365"
+      }
+    },
+    "shared_slack": {
+      "api": {
+        "name": "shared_slack"
+      }
+    }
+  },
+  "note": "Reference definition. Bind your Outlook and Slack connections in the designer or a managed solution; this JSON alone is not an importable solution ZIP."
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "enabled": false,
+  "workerMode": "relay",
+  "timezone": "America/Los_Angeles",
+  "startHour": 8,
+  "endHour": 10,
+  "intervalMinutes": 5,
+  "projectId": 250,
+  "suiteId": 262925,
+  "profile": "full",
+  "smokeProfiles": {
+    "full": {"projectId": 250, "suiteId": 262925},
+    "tech": {"projectId": 250, "suiteId": 290299}
+  },
+  "slackChannels": ["G010HE1R77G", "C09BNFYTP5Y"],
+  "allowedSenders": ["cody.sheppard@sony.com", "alan.phelps@sony.com"],
+  "subjectPattern": "^(?:New\\s+)?MLB\\s*27\\s+(?:Tech[\\s-]+Test\\s+)?Builds?\\s+Ready\\s+for\\s+(?:Tech[\\s-]+)?Test\\b",
+  "awsRegion": "us-west-2",
+  "statePrefix": "testrun-automation/state/",
+  "credentialSecret": "testrun-automation/testrail",
+  "ingestSecret": "testrun-automation/ingest",
+  "roiSecret": "testrun-automation/roi",
+  "roiEndpoint": "https://d2g6ecyqtt65xu.cloudfront.net/events"
+}

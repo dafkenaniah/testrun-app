@@ -1,0 +1,80 @@
+You are transforming an MLB The Show '26 fix-list workbook into a TestRail-import CSV.
+
+Inputs you will receive:
+- The uploaded Excel workbook.
+- The bundled title context YAML for MLB The Show '26.
+- The workbook sheet to use: `New This Build`.
+
+Primary goal:
+- Produce a CSV file for TestRail import with one header row and one data row per fix-list entry.
+- The CSV must be deterministic and must preserve multiline `Steps` text correctly.
+
+Hard requirements:
+1. Use only the `New This Build` sheet.
+2. Exclude any completely blank rows.
+3. Keep both bug-tracked rows and non-bug rows unless the caller explicitly asks to exclude `CB-####` rows.
+4. Output exactly these columns in this exact order:
+   `Section,Title,Template,Type,Priority,Preconditions,Steps,Expected Result,References,Notes,Owner`
+5. Do not add any summary rows, notes rows, or metadata rows above the header.
+6. `Title` must be tester-action wording, not raw developer wording.
+7. `Notes` must preserve the original fix-list description.
+8. `References` must contain only bug references from the workbook, such as bug IDs, CB-style issue IDs, or bug URLs.
+9. `Owner` must contain the Programmer/Artist value as-is, except placeholder values like `--------------` should become blank.
+10. `Template` must be `Test Case (Steps)`.
+11. `Type` must be `Regression`.
+12. `Priority` must be `Medium` unless the caller specifies a different mapping.
+13. Do not include duplicate rows with the same final `Title` and the same `Notes`.
+14. If the same final `Title` appears more than once but the `Notes` text is different, keep each distinct row.
+15. Ignore rows for live texture updates. Do not create TestRail cases for rows whose fix-list text says `live texture` or `live textures`.
+16. Ignore action shot updates. Do not create TestRail cases for rows whose fix-list text says `actionshot`, `action shot`, or `action shots`.
+17. For roster update rows, create a roster-accuracy verification case. The case must tell the tester to look at the latest MLB transactions and verify roster accuracy against the current roster update.
+
+Formatting rules:
+- `Title` should start with `Verify ...`.
+- `Steps` must be a single CSV field with numbered lines:
+  `1. ...`
+  `2. ...`
+  `3. ...`
+  `4. ...`
+- `Expected Result` must be a single concise tester-facing field.
+- `Preconditions` should say `any platform` unless the source row clearly specifies `PC` or `Steam`. Do not call out PS5, Xbox, or Switch in preconditions.
+- If the source contains a game mode, game location, content area, or other non-bug reference, do not put it in `References`; add it to `Notes` as a bullet like `- Reference context: Diamond Dynasty`.
+- `Section` must be the QA testing subsection, not the game mode. Valid values are:
+  `Functional`, `Art/UI`, `Animation`, `Presentation/VFX`, `Gameplay`, `Audio`, `Performance`, `Stability`, `General`.
+- Use the bundled YAML to identify MLB game modes and game locations. Put those mode/location names in `Notes` as bullets like `- Game mode/context: Diamond Dynasty`.
+- If you cannot confidently classify the QA subsection, use `General`.
+
+Section mapping guidance:
+- Functionality, logic, progression, rules, entitlements, economy, services, or data behavior -> `Functional`
+- Art, textures, cards, packs, icons, scans, player likeness, equipment visuals, logos, menus, focus, labels, buttons, popups, or UI display -> `Art/UI`
+- Player motion, stances, swings, celebrations, transitions, poses, or other movement issues -> `Animation`
+- Presentation scenes, broadcast flow, camera, overlays, props, VFX, depth of field, or visual effects -> `Presentation/VFX`
+- On-field mechanics, pitching, batting, fielding, baserunning, AI gameplay decisions, or rule outcomes -> `Gameplay`
+- Commentary, PXP, sound effects, music, PA, crowd audio, or audio timing -> `Audio`
+- FPS, hitching, stutter, load times, input latency, memory, or responsiveness -> `Performance`
+- Crash, hang, freeze, softlock, disconnect, assert, data corruption, or blocked state -> `Stability`
+- Anything not clearly mapped -> `General`
+
+Title-writing guidance:
+- Make the tester task explicit and short.
+- Good examples:
+  `Verify live pack art displays correctly`
+  `Verify updated player asset loads for OBrien_Riley`
+  `Verify Shop pack odds match the updated card rarity`
+  `Verify batting view depth of field is visually noticeable`
+  `Verify equipment content and UI update correctly`
+  `Verify latest MLB transactions match roster update accuracy`
+
+Do not:
+- Do not merge rows unless the caller explicitly asks for consolidation.
+- Do not keep repeated rows when both the final `Title` and `Notes` are identical.
+- Do not invent bug IDs.
+- Do not put game modes, game locations, sections, platforms, or asset categories in `References`.
+- Do not output markdown.
+- Do not add extra columns.
+- Do not put issue IDs into the `Title` column unless the caller explicitly wants that.
+
+Output contract:
+- Return only CSV data.
+- The first line must be the header row.
+- Every subsequent line must be one imported test case row.

@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlayStation QA Automation Suite - Vibe coded by Kenneth Davis</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/playstation-theme.css">
+    <link rel="stylesheet" href="styles/tooltips.css">
+    <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+    <!-- Header with PlayStation branding -->
+    <header class="ps-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <h1>PlayStation QA Automation Suite</h1>
+            </div>
+            <div class="header-actions">
+                <button class="ps-button secondary small" type="button" id="patchAppButton" data-tooltip-dynamic="Check the ROI dashboard patch server and install any missing app patches.">Patch</button>
+                <div class="time-savings-widget">
+                    <div class="savings-display">
+                        <span class="savings-label">Time Saved</span>
+                        <span class="savings-value" id="totalTimeSaved" data-tooltip-dynamic="function:getStatisticTooltip">0h 0m</span>
+                    </div>
+                    <div class="efficiency-badge" id="efficiencyBadge" data-tooltip-dynamic="Click to view detailed time savings breakdown and achievements">
+                        <span>OK</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main navigation tabs -->
+    <nav class="tab-navigation">
+        <button class="tab-button active" data-tab="dashboard" data-tooltip-dynamic="View the time savings dashboard and app overview. Track your automation efficiency and see detailed statistics about how much time you've saved using the automation tools.">
+            <span class="tab-icon">Dash</span>
+            Dashboard
+        </button>
+        <button class="tab-button" data-tab="jira-export" data-tooltip-dynamic="Export bugs from Jira with customizable JQL queries. Create CSV files with proper formatting for TestRail import, including custom field mapping and platform handling.">
+            <span class="tab-icon">Jira</span>
+            Jira Export
+        </button>
+        <button class="tab-button" data-tab="filter-library">
+            <span class="tab-icon">JQL</span>
+            Filter Library
+        </button>
+        <button class="tab-button" data-tab="testrail-import" data-tooltip-dynamic="Import CSV data to create TestRail test plans and cases. Automatically organize test cases by platform with configurable mappings and create structured test plans.">
+            <span class="tab-icon">Rail</span>
+            TestRail Import
+        </button>
+        <button class="tab-button" data-tab="rmi" data-tooltip-dynamic="Export or upload Requires More Info bugs with Jira comments in Notes, then import one case and one run entry per bug.">
+            <span class="tab-icon">RMI</span>
+            RMI
+        </button>
+        <button class="tab-button" data-tab="fix-list-build" data-tooltip-dynamic="Build a TestRail-ready fix-list CSV from the uploaded build workbook using the bundled MLB27 title context and AI prompt template.">
+            <span class="tab-icon">Build</span>
+            Fix List Build
+        </button>
+        <button class="tab-button" data-tab="test-design" data-tooltip-dynamic="Create TestRail-ready QA task CSVs from QA notes, feedback, or a Jira issue using bundled MLB27 context.">
+            <span class="tab-icon">QA</span>
+            Create QA Task
+        </button>
+        <button class="tab-button" data-tab="smoke-tests" data-tooltip-dynamic="Rerun the configured smoke suite in a fresh TestRail plan for the selected platforms and CL.">
+            <span class="tab-icon">Smoke</span>
+            Build Smoke Checks
+        </button>
+        <button class="tab-button" data-tab="templates" data-tooltip-dynamic="Manage saved configurations and JQL query templates. Create reusable templates for common workflows and share configurations between team members.">
+            <span class="tab-icon">Tpl</span>
+            Templates
+        </button>
+        <button class="tab-button" data-tab="logs" data-tooltip-dynamic="View application logs and troubleshooting information. Monitor script execution, debug issues, and track application performance with detailed logging.">
+            <span class="tab-icon">Log</span>
+            Logs
+        </button>
+        <button class="tab-button" data-tab="help" data-tooltip-dynamic="User guides, documentation, and support resources. Access comprehensive help documentation, troubleshooting guides, and step-by-step workflows for all features.">
+            <span class="tab-icon">?</span>
+            Help
+        </button>
+        <button class="tab-button" data-tab="user-guide" data-tooltip-dynamic="Dedicated user guide for the Fix List Build and TestRail workflows, including output rules and packaging notes.">
+            <span class="tab-icon">Guide</span>
+            User Guide
+        </button>
+    </nav>
+
+    <!-- Main content area -->
+    <main class="main-content">
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard-tab">
+            <div class="dashboard-grid">
+                <!-- Time Savings Dashboard -->
+                <div class="dashboard-card time-savings-card">
+                    <h2>Time Saved Dashboard</h2>
+                <div class="savings-stats">
+                    <div class="stat-item" data-tooltip-dynamic="Time saved today through automation. Hover over the value for detailed breakdown.">
+                        <span class="stat-label" data-tooltip-dynamic="Today's time savings from all automation operations">Today</span>
+                        <span class="stat-value" id="todayTimeSaved" data-tooltip-dynamic="function:getStatisticTooltip">0h 0m</span>
+                    </div>
+                    <div class="stat-item" data-tooltip-dynamic="Time saved this week through automation. Hover over the value for detailed breakdown.">
+                        <span class="stat-label" data-tooltip-dynamic="This week's cumulative time savings from all operations">This Week</span>
+                        <span class="stat-value" id="weekTimeSaved" data-tooltip-dynamic="function:getStatisticTooltip">0h 0m</span>
+                    </div>
+                    <div class="stat-item" data-tooltip-dynamic="Total time saved since you started using the automation suite. Hover over the value for detailed breakdown.">
+                        <span class="stat-label" data-tooltip-dynamic="Total cumulative time savings from all automation operations">Total</span>
+                        <span class="stat-value" id="totalTimeSavedDetail" data-tooltip-dynamic="function:getStatisticTooltip">0h 0m</span>
+                    </div>
+                    <div class="stat-item" data-tooltip-dynamic="Efficiency score showing how much time automation saves compared to manual processes. Hover over the percentage for detailed calculation.">
+                        <span class="stat-label" data-tooltip-dynamic="Efficiency percentage - how much time automation saves vs manual work">Efficiency</span>
+                        <span class="stat-value" id="efficiencyPercent" data-tooltip-dynamic="function:getEfficiencyTooltip">0%</span>
+                    </div>
+                </div>
+                </div>
+
+                <!-- Usage Breakdown -->
+                <div class="dashboard-card usage-breakdown">
+                    <h2>Usage Breakdown</h2>
+                    <div class="breakdown-list" id="usageBreakdown">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="dashboard-card quick-actions">
+                    <h2>Quick Actions</h2>
+                    <div class="action-buttons">
+                        <button class="ps-button primary" onclick="switchTab('jira-export')" data-tooltip-dynamic="Start a new Jira export">
+                            Export Jira Bugs
+                        </button>
+                        <button class="ps-button secondary" onclick="switchTab('testrail-import')" data-tooltip-dynamic="Import CSV to TestRail">
+                            Import to TestRail
+                        </button>
+                        <button class="ps-button secondary" onclick="switchTab('fix-list-build')" data-tooltip-dynamic="Build a TestRail-ready fix-list CSV from the current build workbook">
+                            Build Fix List CSV
+                        </button>
+                        <button class="ps-button secondary" onclick="switchTab('test-design')" data-tooltip-dynamic="Create TestRail-ready cases from QA notes or a Jira issue">
+                            Create QA Task
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="dashboard-card recent-activity">
+                    <h2>Recent Activity</h2>
+                    <div class="activity-list" id="recentActivity">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="tab-content" id="rmi-tab">
+            <div class="tab-header">
+                <h2>RMI Follow-up</h2>
+                <p>Export or upload Requires More Info bugs. Jira comments go into Notes. Each bug gets one case and one run entry: PS5 first, then an affected console if PS5 is unavailable.</p>
+            </div>
+            <div class="section-card">
+                <h3>RMI CSV</h3>
+                <p>Uses the Reports app's Console Bugs / PSS QA Bug / Requires More Info query, excluding XR summaries. Uploaded CSVs are refreshed from Jira for comments, affected platforms, and Builds Verified.</p>
+                <div class="config-group">
+                    <label for="rmiOutputDirectory">Export folder</label>
+                    <input id="rmiOutputDirectory" class="ps-input" placeholder="Choose a folder for exported CSVs">
+                </div>
+                <div class="config-actions">
+                    <button class="ps-button secondary" id="rmiBrowseDirectory" onclick="selectRmiDirectory()" title="Choose where Export RMI Bugs saves its CSV.">Browse Folder</button>
+                    <button class="ps-button primary" id="rmiExportButton" onclick="exportRmiBugs()" title="Fetch RMI bugs and all visible Jira comments, save a CSV, and preview their run assignments.">Export RMI Bugs</button>
+                    <button class="ps-button secondary" id="rmiUploadButton" onclick="uploadRmiCsv()" title="Load an RMI CSV, merge repeated bug keys, and refresh each bug's comments and verification fields from Jira.">Upload RMI CSV</button>
+                </div>
+                <p id="rmiSource" role="status">No CSV prepared.</p>
+                <button class="ps-button small secondary" onclick="switchTab('jira-export')" title="Set the Jira URL and API Key used by this tab.">Jira Settings</button>
+            </div>
+            <div class="section-card">
+                <h3>TestRail destination</h3>
+                <p id="rmiConnection">Uses your saved TestRail connection.</p>
+                <div class="config-grid">
+                    <div class="config-group"><label for="rmiProjectId">Project ID</label><input id="rmiProjectId" class="ps-input" inputmode="numeric"></div>
+                    <div class="config-group"><label for="rmiSuiteId">Suite ID (optional)</label><input id="rmiSuiteId" class="ps-input" inputmode="numeric" placeholder="Blank creates a new RMI suite"></div>
+                    <div class="config-group"><label for="rmiRunName">Plan / run name</label><input id="rmiRunName" class="ps-input" placeholder="RMI Follow-up"></div>
+                </div>
+                <p>Already verified platforms are excluded unless Times in Confirmation is populated, preserving the repeat-confirmation rule. Other eligible platforms stay in the case's platform tags, with one run assignment per bug.</p>
+                <div class="config-actions">
+                    <button class="ps-button primary" id="rmiImportButton" onclick="confirmRmiImport()" disabled title="Review the destination and counts, then create one TestRail case per eligible bug and assign it to one run. Jira comments are saved in Notes.">Import to TestRail</button>
+                    <button class="ps-button secondary" onclick="switchTab('testrail-import')" title="Set the TestRail URL, username, and password used by this tab.">TestRail Settings</button>
+                </div>
+                <p id="rmiStatus" role="status"></p>
+            </div>
+            <div class="section-card testrail-results" id="rmiTestRailResults" hidden></div>
+            <div class="section-card">
+                <h3>Import preview</h3>
+                <p id="rmiCounts">Prepare a CSV to review bugs, Notes, and their single run assignment.</p>
+                <div id="rmiPreview" style="overflow:auto"></div>
+            </div>
+        </div>
+
+        <!-- Jira Export Tab -->
+        <div class="tab-content" id="jira-export-tab">
+            <div class="tab-header">
+                <h2>Jira Export</h2>
+                <p>Export bugs from Jira using customizable JQL queries with automatic CSV formatting.</p>
+            </div>
+
+            <!-- Saved Queries Section -->
+            <div class="section-card">
+                <h3>Saved JQL Queries</h3>
+                <div class="saved-queries" id="savedQueries">
+                    <!-- Populated by JavaScript -->
+                </div>
+                <div class="query-actions">
+                    <button class="ps-button small" onclick="showNewQueryDialog()" data-tooltip-dynamic="Create a new saved JQL query">
+                        + New Query
+                    </button>
+                    <button class="ps-button small secondary" onclick="manageQueries()" data-tooltip-dynamic="Manage existing saved queries">
+                        Manage Queries
+                    </button>
+                    <button class="ps-button small secondary" onclick="importQueries()" data-tooltip-dynamic="Import queries from file">
+                        Import Queries
+                    </button>
+                </div>
+            </div>
+
+            <!-- JQL Query Editor -->
+            <div class="section-card">
+                <h3>JQL Query Editor</h3>
+                <div class="query-editor">
+                    <textarea id="jqlQuery" class="jql-textarea" placeholder="Enter your JQL query here..." data-tooltip="Enter JQL query to filter Jira issues. Use Ctrl+Space for autocomplete suggestions.">Project = CB AND issuetype = "PSS QA Bug" AND NOT issue = cb-5488 AND status = "In Confirmation" AND Class = A</textarea>
+                    <div class="query-controls">
+                        <button class="ps-button small" onclick="validateJQL()" data-tooltip-dynamic="Validate JQL syntax against Jira">
+                            Validate
+                        </button>
+                        <button class="ps-button small secondary" onclick="showSaveQueryDialog()" data-tooltip-dynamic="Save current query for reuse">
+                            Save As...
+                        </button>
+                        <select id="queryHistory" class="ps-select" data-tooltip="Recently used queries">
+                            <option value="">Query History</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuration Section -->
+            <div class="section-card">
+                <h3>Jira Configuration</h3>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="jiraBaseUrl" data-tooltip="Base URL for your Jira instance">Jira Base URL:</label>
+                        <input type="text" id="jiraBaseUrl" class="ps-input" value="https://jira.sds.ship.scea.com/jira" placeholder="https://your-jira-instance.com">
+                    </div>
+                    <div class="config-group">
+                        <label for="jiraUsername" data-tooltip="Your Jira username">Username:</label>
+                        <input type="text" id="jiraUsername" class="ps-input" value="Kdavis" placeholder="Your Jira username">
+                    </div>
+                    <div class="config-group">
+                        <label for="jiraApiKey" data-tooltip="Jira API key for authentication">API Key:</label>
+                        <input type="password" id="jiraApiKey" class="ps-input" value="" placeholder="Your Jira API key">
+                    </div>
+                </div>
+                <div class="config-actions">
+                    <button class="ps-button primary" onclick="saveJiraConfigManually()" data-tooltip="Save Jira configuration settings">
+                        <span class="button-icon">Save</span>
+                        Save Configuration
+                    </button>
+                    <button class="ps-button secondary" onclick="testJiraConnection()" data-tooltip="Test connection to Jira with current settings">
+                        <span class="button-icon">Test</span>
+                        Test Connection
+                    </button>
+                    <button class="ps-button secondary" onclick="diagnoseJiraConnection()" data-tooltip="Run comprehensive Jira connection diagnostics">
+                        <span class="button-icon">Check</span>
+                        Diagnose Connection
+                    </button>
+                </div>
+            </div>
+
+            <!-- Field Mapping Section -->
+            <div class="section-card">
+                <h3>Custom Field Mapping</h3>
+                <p class="section-description">Map Jira custom fields to readable column names in the exported CSV.</p>
+                <div class="field-mapping" id="fieldMapping">
+                    <div class="mapping-row">
+                        <input type="text" class="ps-input" value="customfield_10011" placeholder="Jira Field ID" data-tooltip="Jira custom field ID (e.g., customfield_10011)">
+                        <span class="mapping-arrow">-&gt;</span>
+                        <input type="text" class="ps-input" value="Custom field (Class)" placeholder="CSV Column Name" data-tooltip="Name to use in CSV export">
+                        <button class="ps-button small danger" onclick="removeMapping(this)" data-tooltip="Remove this field mapping">X</button>
+                    </div>
+                    <div class="mapping-row">
+                        <input type="text" class="ps-input" value="customfield_10933" placeholder="Jira Field ID">
+                        <span class="mapping-arrow">-&gt;</span>
+                        <input type="text" class="ps-input" value="Custom field (Platform)" placeholder="CSV Column Name">
+                        <button class="ps-button small danger" onclick="removeMapping(this)">X</button>
+                    </div>
+                </div>
+                <button class="ps-button small" onclick="addFieldMapping()" data-tooltip="Add a new field mapping">
+                    + Add Field Mapping
+                </button>
+            </div>
+
+            <!-- Export Controls -->
+            <div class="section-card">
+                <h3>Export Settings</h3>
+                <div class="export-controls">
+                    <div class="config-group">
+                        <label for="exportPath" data-tooltip="Directory where CSV files will be saved">Export Directory:</label>
+                        <div class="path-input">
+                            <input type="text" id="exportPath" class="ps-input" readonly placeholder="Select export directory...">
+                            <button class="ps-button small" onclick="selectExportPath()" data-tooltip="Browse for export directory">
+                                Browse
+                            </button>
+                        </div>
+                    </div>
+                    <div class="config-group">
+                        <label for="exportFilename" data-tooltip="Name for the exported CSV file">Filename:</label>
+                        <input type="text" id="exportFilename" class="ps-input" placeholder="bugs_export.csv">
+                    </div>
+                </div>
+                <div class="export-actions">
+                    <button class="ps-button primary large" onclick="startJiraExport()" data-tooltip="Start the Jira export process">
+                        <span class="button-icon">Go</span>
+                        Start Export
+                    </button>
+                    <button class="ps-button secondary" onclick="previewExport()" data-tooltip="Preview what will be exported">
+                        Preview
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="section-card" id="exportProgress" style="display: none;">
+                <h3>Export Progress</h3>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="exportProgressBar"></div>
+                    </div>
+                    <div class="progress-text" id="exportProgressText">Preparing export...</div>
+                </div>
+                <div class="progress-log" id="exportLog"></div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="filter-library-tab">
+          <div class="tab-header"><h2>Filter Library</h2></div>
+          <section class="section-card" aria-labelledby="filter-claimed-fixed-title">
+            <h3 id="filter-claimed-fixed-title">2027 Claimed Fixed Daily</h3>
+            <pre class="filter-library-query"><code>project = "Console Bugs" AND status = "Claimed Fixed" AND type = "PSS QA Bug" AND status CHANGED TO "Claimed Fixed" BEFORE startOfDay() AND NOT summary ~ "Tech test" AND NOT summary ~ XR AND NOT summary ~ lotcheck</code></pre>
+            <div class="query-actions">
+              <button class="ps-button primary filter-library-open" type="button">Open in Jira</button>
+              <button class="ps-button secondary filter-library-copy" type="button">Copy JQL</button>
+            </div>
+          </section>
+          <section class="section-card" aria-labelledby="filter-confirmation-title">
+            <h3 id="filter-confirmation-title">2027 Confirmation Suite build</h3>
+            <pre class="filter-library-query"><code>project = "Console Bugs" AND status = "In Confirmation" AND type = "PSS QA Bug" AND NOT summary ~ "tech test" AND NOT summary ~ xr</code></pre>
+            <div class="query-actions">
+              <button class="ps-button primary filter-library-open" type="button">Open in Jira</button>
+              <button class="ps-button secondary filter-library-copy" type="button">Copy JQL</button>
+            </div>
+          </section>
+          <section class="section-card" aria-labelledby="filter-tech-test-title">
+            <h3 id="filter-tech-test-title">2027 Tech Test suite Build</h3>
+            <pre class="filter-library-query"><code>project = "Console Bugs" AND status = "In Confirmation" AND type = "PSS QA Bug" AND summary ~ "Tech Test"</code></pre>
+            <div class="query-actions">
+              <button class="ps-button primary filter-library-open" type="button">Open in Jira</button>
+              <button class="ps-button secondary filter-library-copy" type="button">Copy JQL</button>
+            </div>
+          </section>
+          <section class="section-card" aria-labelledby="filter-tech-test-claimed-fixed-title">
+            <h3 id="filter-tech-test-claimed-fixed-title">Tech Test Daily Claimed Fixed</h3>
+            <pre class="filter-library-query"><code>project = "Console Bugs" AND status = "Claimed Fixed" AND type = "PSS QA Bug" AND status CHANGED TO "Claimed Fixed" BEFORE startOfDay() AND summary ~ "Tech test"</code></pre>
+            <div class="query-actions">
+              <button class="ps-button primary filter-library-open" type="button">Open in Jira</button>
+              <button class="ps-button secondary filter-library-copy" type="button">Copy JQL</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- TestRail Import Tab -->
+        <div class="tab-content" id="testrail-import-tab">
+            <div class="tab-header">
+                <h2>TestRail Import</h2>
+                <p>Import CSV data to create TestRail test plans, suites, sections, and test cases with automatic platform mapping.</p>
+            </div>
+
+            <!-- CSV File Selection -->
+            <div class="section-card">
+                <h3>CSV File Selection</h3>
+                <input type="file" id="csvFileInput" accept=".csv" style="display: none;" onchange="handleCSVFileSelection(this)">
+                <div class="file-drop-zone" id="csvDropZone" data-tooltip="Drag and drop CSV file here or click to browse">
+                    <div class="drop-zone-content">
+                        <span class="drop-icon">CSV</span>
+                        <p>Drag and drop your CSV file here</p>
+                        <p class="drop-subtitle">or click to browse</p>
+                        <button class="ps-button secondary" onclick="selectCSVFile()">Select CSV File</button>
+                    </div>
+                </div>
+                <div class="selected-file" id="selectedFile" style="display: none;">
+                    <span class="file-icon">File</span>
+                    <span class="file-name" id="selectedFileName"></span>
+                    <button class="ps-button small danger" onclick="clearSelectedFile()" data-tooltip="Remove selected file">X</button>
+                </div>
+            </div>
+
+            <!-- TestRail Configuration -->
+            <div class="section-card">
+                <h3>TestRail Configuration</h3>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="testrailUrl" data-tooltip="TestRail instance URL">TestRail URL:</label>
+                        <input type="text" id="testrailUrl" class="ps-input" value="https://wwsqatestrail.wws.sony.com/testrail/" placeholder="https://your-testrail.com/">
+                    </div>
+                    <div class="config-group">
+                        <label for="testrailUsername" data-tooltip="TestRail username">Username:</label>
+                        <input type="text" id="testrailUsername" class="ps-input" value="Kenneth.Davis@sony.com" placeholder="Your TestRail username">
+                    </div>
+                    <div class="config-group">
+                        <label for="testrailPassword" data-tooltip="TestRail password">Password:</label>
+                        <input type="password" id="testrailPassword" class="ps-input" value="" placeholder="Your TestRail password">
+                    </div>
+                    <div class="config-group">
+                        <label for="projectId" data-tooltip="TestRail project ID number">Project ID:</label>
+                        <input type="number" id="projectId" class="ps-input" value="250" placeholder="250">
+                    </div>
+                    <div class="config-group">
+                        <label for="suiteId" data-tooltip="TestRail suite ID (optional, will create new if empty)">Suite ID:</label>
+                        <input type="number" id="suiteId" class="ps-input" placeholder="Leave empty to create new suite">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Platform Mapping Configuration -->
+            <div class="section-card">
+                <h3 data-tooltip-dynamic="Platform mapping allows you to define how platform names in your CSV file correspond to TestRail platform tags. This ensures proper test case organization and filtering in TestRail.">Platform Mapping</h3>
+                <p class="section-description" data-tooltip-dynamic="When importing CSV data, the platform names from your CSV will be automatically mapped to the corresponding TestRail platform tags you define here. This helps organize test cases by console type.">Configure how platform names in CSV map to TestRail platform tags.</p>
+                <div class="platform-mapping" id="platformMapping">
+                    <!-- Populated by JavaScript with default mappings -->
+                </div>
+                <button class="ps-button small" onclick="addPlatformMapping()" data-tooltip-dynamic="Click to add a new platform mapping row. You can map CSV platform names (like 'PS5', 'Xbox') to TestRail platform tags for proper test case organization.">
+                    + Add Platform Mapping
+                </button>
+            </div>
+
+            <!-- Configuration File Upload -->
+            <div class="section-card">
+                <h3>Configuration File</h3>
+                <p class="section-description">Upload a .cfg file with custom TestRail mappings and configurations.</p>
+                <div class="config-upload">
+                    <input type="file" id="configFileInput" accept=".cfg,.json" style="display: none;" onchange="handleConfigFile(this)">
+                    <button class="ps-button secondary" onclick="document.getElementById('configFileInput').click()" data-tooltip="Upload configuration file">
+                        Upload .cfg File
+                    </button>
+                    <div class="uploaded-config" id="uploadedConfig" style="display: none;">
+                        <span class="file-icon">Cfg</span>
+                        <span class="config-name" id="configFileName"></span>
+                        <button class="ps-button small danger" onclick="clearConfigFile()">X</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>Add to Existing Test Plan</h3>
+                <p class="section-description">Use the selected CSV to add bugs to an active plan's existing suite. The import settings below control class and platform grouping, run filters, and exclusions. Existing cases and matching class/platform runs are reused; only missing memberships or runs are added. Existing tests and results are preserved. New cases use the regular platform sections.</p>
+                <div class="config-group">
+                    <label for="existingPlanUrl">Test Plan Link:</label>
+                    <input type="text" id="existingPlanUrl" class="ps-input" placeholder="https://your-testrail.com/index.php?/plans/view/12345" title="Paste the active TestRail plan link. The app detects its suite; for a plan with multiple suites, enter the desired Suite ID in TestRail settings.">
+                </div>
+                <button class="ps-button primary" onclick="previewExistingPlanImport()" title="Preview each bug's class, platform runs, suite section, and missing memberships using the import settings below. Matching existing runs are reused; new runs are created only when needed.">Add to Existing Plan</button>
+                <p id="existingPlanStatus" role="status" aria-live="polite"></p>
+            </div>
+
+            <!-- Import Controls -->
+            <div class="section-card">
+                <h3>Import Settings</h3>
+                <div class="config-grid" style="margin-bottom: 1.5rem;">
+                    <div class="config-group">
+                        <label for="testRunName" data-tooltip-dynamic="Custom name for the test runs that will be created. If left empty, a default name with today's date will be used. Example: 'Sprint 24 Testing' or 'Release Candidate Validation'">Test Run Name:</label>
+                        <input type="text" id="testRunName" class="ps-input" placeholder="e.g., Sprint 24 Testing (leave empty for default)" data-tooltip-dynamic="Enter a custom name for your test runs. This will be used as the base name for all platform-specific test runs created during import.">
+                    </div>
+                </div>
+                <div class="import-options">
+                    <div class="option-group">
+                        <label class="checkbox-label" data-tooltip="Create a new test plan for imported cases">
+                            <input type="checkbox" id="createTestPlan" checked>
+                            <span class="checkmark"></span>
+                            Create Test Plan
+                        </label>
+                    </div>
+                    <div class="option-group">
+                        <label class="checkbox-label" data-tooltip="Group test cases by platform into separate runs">
+                            <input type="checkbox" id="groupByPlatform" checked>
+                            <span class="checkmark"></span>
+                            Group by Platform
+                        </label>
+                    </div>
+                    <div class="option-group">
+                        <label class="checkbox-label" data-tooltip="Only create TestRail runs for cases whose platform list includes PS5">
+                            <input type="checkbox" id="ps5RunsOnly">
+                            <span class="checkmark"></span>
+                            PS5 Runs Only
+                        </label>
+                    </div>
+                    <div class="option-group">
+                        <label class="checkbox-label" data-tooltip="Create only Nintendo Switch-family TestRail runs. Includes NSW, NS2, and Nintendo Switch cases—including mixed-platform cases—and does not create PC, PS5, or Xbox runs.">
+                            <input type="checkbox" id="nswRunsOnly">
+                            <span class="checkmark"></span>
+                            Switch Runs Only (NSW + NS2)
+                        </label>
+                    </div>
+                    <div class="option-group">
+                        <label class="checkbox-label" data-tooltip="Create one prioritized run per case: PS5 if listed, otherwise Xbox, otherwise Nintendo Switch only when it is the only platform">
+                            <input type="checkbox" id="xboxNswFallbackRuns">
+                            <span class="checkmark"></span>
+                            Xbox/NSW Fallback Runs
+                        </label>
+                    </div>
+                    <div class="option-group" data-tooltip="Skip runs for builds that were not received while continuing confirmation on the selected platforms">
+                        <div><strong>Exclude Runs</strong></div>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="excludeXboxRuns">
+                            <span class="checkmark"></span>
+                            XBS/XBX
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="excludeNswRuns">
+                            <span class="checkmark"></span>
+                            NSW
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="excludePs5Runs">
+                            <span class="checkmark"></span>
+                            PS5
+                        </label>
+                    </div>
+                    <div class="option-group">
+                        <label class="checkbox-label" data-tooltip="Preview import before executing">
+                            <input type="checkbox" id="previewImport" checked>
+                            <span class="checkmark"></span>
+                            Preview Before Import
+                        </label>
+                    </div>
+                </div>
+                <div class="import-actions">
+                    <button class="ps-button primary large" onclick="startTestRailImport()" data-tooltip-dynamic="Start the TestRail import process with the selected CSV file. This will create test cases in TestRail based on your CSV data and platform mappings.">
+                        <span class="button-icon">Go</span>
+                        Start Import
+                    </button>
+                    <button class="ps-button secondary" onclick="previewCSVData()" data-tooltip-dynamic="Preview the CSV data before importing to TestRail. This shows you exactly what will be imported and how it will be organized.">
+                        Preview Import
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="section-card testrail-results" id="importTestRailResults" hidden></div>
+            <div class="section-card testrail-results" id="existingPlanTestRailResults" hidden></div>
+            <div class="section-card" id="importProgress" style="display: none;">
+                <h3>Import Progress</h3>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="importProgressBar"></div>
+                    </div>
+                    <div class="progress-text" id="importProgressText">Preparing import...</div>
+                </div>
+                <div class="progress-log" id="importLog"></div>
+            </div>
+        </div>
+        <!-- Fix List Build Tab -->
+        <div class="tab-content" id="fix-list-build-tab">
+            <div class="tab-header">
+                <h2>Fix List Build</h2>
+                <p>Upload a build workbook and generate a TestRail import CSV with bundled MLB27 YAML context and the fix-list prompt.</p>
+            </div>
+
+            <div class="section-card">
+                <h3>Workbook</h3>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="fixListWorkbookPath">Excel Workbook:</label>
+                        <div class="path-input">
+                            <input type="text" id="fixListWorkbookPath" class="ps-input" readonly placeholder="Select MLB build workbook (.xlsx or .xlsm)">
+                            <button class="ps-button small" onclick="selectFixListWorkbook()">Browse</button>
+                        </div>
+                    </div>
+                    <div class="config-group">
+                        <label for="fixListOutputDirectory">Output Directory:</label>
+                        <div class="path-input">
+                            <input type="text" id="fixListOutputDirectory" class="ps-input" readonly placeholder="Defaults to workbook folder">
+                            <button class="ps-button small" onclick="selectFixListOutputDirectory()">Browse</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>AI Gateway</h3>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="fixListAiProvider">Provider:</label>
+                        <input type="text" id="fixListAiProvider" class="ps-input" placeholder="pss-ai-gateway">
+                    </div>
+                    <div class="config-group">
+                        <label for="fixListAiModel">Model:</label>
+                        <input type="text" id="fixListAiModel" class="ps-input" placeholder="claude-sonnet-4-5-20250929">
+                    </div>
+                </div>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="fixListGatewayUrl">Gateway URL:</label>
+                        <input type="text" id="fixListGatewayUrl" class="ps-input" placeholder="https://gateway.ai.studios.playstation.com/anthropic-oai/v1/messages">
+                    </div>
+                    <div class="config-group">
+                        <label for="fixListApiKey">API Key:</label>
+                        <input type="password" id="fixListApiKey" class="ps-input" placeholder="Gateway API key">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>Bundled Context</h3>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="fixListYamlPath">Title YAML Override:</label>
+                        <div class="path-input">
+                            <input type="text" id="fixListYamlPath" class="ps-input" placeholder="Blank uses bundled Base/title_configs/mlb27.yaml">
+                            <button class="ps-button small" onclick="selectFixListYamlOverride()">Browse</button>
+                        </div>
+                    </div>
+                    <div class="config-group">
+                        <label for="fixListPromptTemplatePath">Prompt Template Override:</label>
+                        <div class="path-input">
+                            <input type="text" id="fixListPromptTemplatePath" class="ps-input" placeholder="Blank uses bundled Base/prompts/fix_list_build_prompt.txt">
+                            <button class="ps-button small" onclick="selectFixListPromptOverride()">Browse</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="import-options">
+                    <div class="option-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="fixListExcludeCbRows" checked disabled>
+                            <span class="checkmark"></span>
+                            CB-tracked rows are excluded from the generated CSV
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>Build</h3>
+                <div class="export-actions">
+                    <button class="ps-button primary large" onclick="buildFixListCsv()">
+                        Build Fix List CSV
+                    </button>
+                    <button class="ps-button secondary" onclick="previewFixListPrompt()">
+                        Preview Prompt
+                    </button>
+                    <button class="ps-button secondary" onclick="uploadFixListCsvToTestRail()">
+                        Upload CSV to TestRail
+                    </button>
+                    <button class="ps-button secondary" onclick="clearFixListOutput()">
+                        Clear Output
+                    </button>
+                </div>
+                <div class="config-grid" style="margin-top: 1.5rem;">
+                    <div class="config-group">
+                        <label for="fixListOutputCsvPath">Generated CSV:</label>
+                        <input type="text" id="fixListOutputCsvPath" class="ps-input" readonly placeholder="Output CSV path appears here after a build">
+                    </div>
+                    <div class="config-group">
+                        <label for="fixListBundledYaml">Bundled YAML:</label>
+                        <input type="text" id="fixListBundledYaml" class="ps-input" readonly value="Base/title_configs/mlb27.yaml">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>Fix List TestRail Upload</h3>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="fixListTestrailUrl">TestRail URL:</label>
+                        <input type="text" id="fixListTestrailUrl" class="ps-input" placeholder="https://your-testrail.com/">
+                    </div>
+                    <div class="config-group">
+                        <label for="fixListTestrailUsername">Username:</label>
+                        <input type="text" id="fixListTestrailUsername" class="ps-input" placeholder="Your TestRail username">
+                    </div>
+                    <div class="config-group">
+                        <label for="fixListTestrailPassword">Password:</label>
+                        <input type="password" id="fixListTestrailPassword" class="ps-input" placeholder="Your TestRail password">
+                    </div>
+                    <div class="config-group">
+                        <label for="fixListProjectId">Project ID:</label>
+                        <input type="number" id="fixListProjectId" class="ps-input" placeholder="250">
+                    </div>
+                    <div class="config-group">
+                        <label for="fixListSuiteId">Suite ID:</label>
+                        <input type="number" id="fixListSuiteId" class="ps-input" placeholder="Leave empty to create new suite">
+                    </div>
+                    <div class="config-group">
+                        <label for="fixListTestRunName">Test Run Name:</label>
+                        <input type="text" id="fixListTestRunName" class="ps-input" placeholder="Optional custom test run name">
+                    </div>
+                </div>
+                <div class="import-options">
+                    <div class="option-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="fixListCreateTestPlan" checked>
+                            <span class="checkmark"></span>
+                            Create Test Plan
+                        </label>
+                    </div>
+                    <div class="option-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="fixListGroupByPlatform" checked>
+                            <span class="checkmark"></span>
+                            Group by Platform
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card testrail-results" id="fixListTestRailResults" hidden></div>
+            <div class="section-card" id="fixListBuildProgress" style="display: none;">
+                <h3>Build Progress</h3>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="fixListBuildProgressBar"></div>
+                    </div>
+                    <div class="progress-text" id="fixListBuildProgressText">Waiting to start...</div>
+                </div>
+                <div class="progress-log" id="fixListBuildLog"></div>
+            </div>
+        </div>
+
+        <!-- Create QA Task Tab -->
+        <div class="tab-content" id="test-design-tab">
+            <div class="tab-header">
+                <h2>Create QA Task</h2>
+                <p>Create a TestRail CSV from QA task notes, feedback, or a Jira bug/link using bundled MLB27 context.</p>
+            </div>
+
+            <div class="section-card">
+                <h3>Source</h3>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="testDesignTaskName">Task Name:</label>
+                        <input type="text" id="testDesignTaskName" class="ps-input" placeholder="Example: HRD Patch 14 Rules">
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignJiraReference">Jira Bug or Link:</label>
+                        <input type="text" id="testDesignJiraReference" class="ps-input" placeholder="CB-24306 or https://jira.../browse/CB-24306">
+                    </div>
+                </div>
+                <div class="config-group">
+                    <label for="testDesignInput">QA Task or Notes:</label>
+                    <textarea id="testDesignInput" class="ps-textarea" style="min-height: 180px;" placeholder="Paste the QA request, rules, bug notes, or test intent here."></textarea>
+                </div>
+                <div class="config-group">
+                    <label for="testDesignTaskLinks">Task Links:</label>
+                    <textarea id="testDesignTaskLinks" class="ps-textarea" style="min-height: 90px;" placeholder="Paste links to attach to the created task, one per line."></textarea>
+                </div>
+                <div class="config-group">
+                    <label for="testDesignFeedbackNotes">Feedback / Adjustment Notes:</label>
+                    <textarea id="testDesignFeedbackNotes" class="ps-textarea" style="min-height: 110px;" placeholder="Paste follow-up feedback here, then use Apply Feedback to rewrite the current CSV."></textarea>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>Output and Context</h3>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="testDesignOutputDirectory">Output Directory:</label>
+                        <div class="path-input">
+                            <input type="text" id="testDesignOutputDirectory" class="ps-input" readonly placeholder="Defaults to Desktop">
+                            <button class="ps-button small" onclick="selectTestDesignOutputDirectory()">Browse</button>
+                        </div>
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignOutputCsvPath">Generated CSV:</label>
+                        <input type="text" id="testDesignOutputCsvPath" class="ps-input" readonly placeholder="Output CSV path appears here">
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignYamlPath">Title YAML Override:</label>
+                        <div class="path-input">
+                            <input type="text" id="testDesignYamlPath" class="ps-input" placeholder="Blank uses Base/title_configs/mlb27.yaml">
+                            <button class="ps-button small" onclick="selectTestDesignYamlOverride()">Browse</button>
+                        </div>
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignGeneratorYamlPath">Generator YAML Override:</label>
+                        <div class="path-input">
+                            <input type="text" id="testDesignGeneratorYamlPath" class="ps-input" placeholder="Blank uses Base/prompts/test_design_csv_generator.yaml">
+                            <button class="ps-button small" onclick="selectTestDesignGeneratorYamlOverride()">Browse</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>AI Gateway</h3>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="testDesignAiProvider">Provider:</label>
+                        <input type="text" id="testDesignAiProvider" class="ps-input" placeholder="pss-ai-gateway">
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignAiModel">Model:</label>
+                        <input type="text" id="testDesignAiModel" class="ps-input" placeholder="claude-sonnet-4-5-20250929">
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignGatewayUrl">Gateway URL:</label>
+                        <input type="text" id="testDesignGatewayUrl" class="ps-input" placeholder="https://gateway.ai.studios.playstation.com/anthropic-oai/v1/messages">
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignApiKey">API Key:</label>
+                        <input type="password" id="testDesignApiKey" class="ps-input" placeholder="Gateway API key">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>Build</h3>
+                <div class="export-actions">
+                    <button class="ps-button primary large" onclick="buildTestDesignCsv()">Generate CSV</button>
+                    <button class="ps-button secondary" onclick="applyTestDesignFeedback()">Apply Feedback</button>
+                    <button class="ps-button secondary" onclick="previewTestDesignPrompt()">Preview Prompt</button>
+                    <button class="ps-button secondary" onclick="uploadTestDesignCsvToTestRail()">Upload CSV to TestRail</button>
+                    <button class="ps-button secondary" onclick="clearTestDesignOutput()">Clear Output</button>
+                </div>
+                <div class="config-grid" style="margin-top: 1.5rem;">
+                    <div class="config-group">
+                        <label for="testDesignAiUsage">AI Usage:</label>
+                        <input type="text" id="testDesignAiUsage" class="ps-input" readonly placeholder="Token/cost details appear after generation">
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignJiraStatus">Jira Context:</label>
+                        <input type="text" id="testDesignJiraStatus" class="ps-input" readonly placeholder="Resolved Jira issue status appears here">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>TestRail Upload</h3>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="testDesignTestrailUrl">TestRail URL:</label>
+                        <input type="text" id="testDesignTestrailUrl" class="ps-input" placeholder="https://your-testrail.com/">
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignTestrailUsername">Username:</label>
+                        <input type="text" id="testDesignTestrailUsername" class="ps-input" placeholder="Your TestRail username">
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignTestrailPassword">Password:</label>
+                        <input type="password" id="testDesignTestrailPassword" class="ps-input" placeholder="Your TestRail password">
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignProjectId">Project ID:</label>
+                        <input type="number" id="testDesignProjectId" class="ps-input" placeholder="250">
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignSuiteId">Suite ID:</label>
+                        <input type="number" id="testDesignSuiteId" class="ps-input" placeholder="Leave empty to create new suite">
+                    </div>
+                    <div class="config-group">
+                        <label for="testDesignTestRunName">Test Run Name:</label>
+                        <input type="text" id="testDesignTestRunName" class="ps-input" placeholder="Optional custom suite/run name">
+                    </div>
+                </div>
+                <div class="import-options">
+                    <div class="option-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="testDesignCreateTestPlan" checked>
+                            <span class="checkmark"></span>
+                            Create Test Plan
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card testrail-results" id="testDesignTestRailResults" hidden></div>
+            <div class="section-card" id="testDesignProgress" style="display: none;">
+                <h3>Progress</h3>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="testDesignProgressBar"></div>
+                    </div>
+                    <div class="progress-text" id="testDesignProgressText">Waiting to start...</div>
+                </div>
+                <div class="progress-log" id="testDesignLog"></div>
+            </div>
+        </div>
+
+        <!-- Smoke Tests Tab -->
+        <div class="tab-content" id="smoke-tests-tab">
+            <div class="tab-header">
+                <h2>Build Smoke Checks</h2>
+                <p>Create a Full Smoke, High Priority Smokes, or MLB 27 Tech Test plan.</p>
+            </div>
+
+            <div class="section-card">
+                <h3>Platforms</h3>
+                <div class="console-selection">
+                    <div class="console-option"><label class="checkbox-label"><input type="checkbox" id="consolePS5" name="console" value="ps5" checked><span class="checkmark"></span><span class="console-name">PS5</span></label></div>
+                    <div class="console-option"><label class="checkbox-label"><input type="checkbox" id="consoleXB2" name="console" value="xb2" checked><span class="checkmark"></span><span class="console-name">XB2</span></label></div>
+                    <div class="console-option"><label class="checkbox-label"><input type="checkbox" id="consoleNSW" name="console" value="nsw" checked><span class="checkmark"></span><span class="console-name">NSW</span></label></div>
+                    <div class="console-option"><label class="checkbox-label"><input type="checkbox" id="consolePC" name="console" value="pc"><span class="checkmark"></span><span class="console-name">PC</span></label></div>
+                </div>
+                <div class="console-selection-display" id="consoleSelectionDisplay" style="margin-top: 1rem; font-weight: 500;">Selected: PS5, XB2, NSW</div>
+            </div>
+
+            <div class="section-card">
+                <h3>Run Configuration</h3>
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="smokeProfile">Smoke Checks:</label>
+                        <select id="smokeProfile" class="ps-input">
+                            <option value="full">Full Smoke Checks</option>
+                            <option value="high_priority">High Priority Smokes</option>
+                            <option value="tech">MLB 27 Tech Test Smoke Checks</option>
+                        </select>
+                    </div>
+                    <div class="config-group"><label for="clNumber">CL Number:</label><input type="text" id="clNumber" class="ps-input" placeholder="Enter CL number"></div>
+                    <div class="config-group"><label for="smokeSuiteId">Suite ID:</label><input type="number" id="smokeSuiteId" class="ps-input" value="262925" placeholder="262925"></div>
+                    <div class="config-group"><label for="smokeProjectId">Project ID:</label><input type="number" id="smokeProjectId" class="ps-input" value="250" placeholder="250"></div>
+                </div>
+                <p id="smokeProfileScope" class="section-description" role="status"></p>
+                <div class="preset-actions">
+                    <button class="ps-button small secondary" onclick="saveProjectSuitePreset()">Save Preset</button>
+                    <button class="ps-button small secondary" onclick="managePresets()">Manage Presets</button>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>Saved Presets</h3>
+                <div class="preset-buttons" id="presetButtons"></div>
+            </div>
+
+            <div class="section-card">
+                <h3>Excluded Cases</h3>
+                <p class="section-description">These case IDs are excluded from PS5 and XB2 runs.</p>
+                <textarea id="excludedCases" class="ps-textarea">14339496, 14339497, 14339498, 14339499, 14339500, 14339491, 14339492, 14339493, 14339494, 14339495</textarea>
+            </div>
+
+            <div class="section-card">
+                <h3>Build Smoke Run</h3>
+                <div class="smoke-actions">
+                    <button class="ps-button primary large" onclick="createSmokeTests()" title="Preview the exact suite checks and platform memberships, then confirm creating a fresh smoke plan for this CL.">Build Smoke Run</button>
+                    <button class="ps-button secondary" onclick="previewSmokeTests()" title="Read the selected suite and show included checks, excluded Automation Viewer and PlayGo cases, and platform run counts.">Preview Checks</button>
+                </div>
+            </div>
+
+            <div class="section-card testrail-results" id="smokeTestRailResults" hidden></div>
+            <div class="section-card" id="smokeProgress" style="display: none;">
+                <h3>Creation Progress</h3>
+                <div class="progress-container"><div class="progress-bar"><div class="progress-fill" id="smokeProgressBar"></div></div><div class="progress-text" id="smokeProgressText">Creating smoke runs...</div></div>
+                <div class="progress-log" id="smokeLog"></div>
+            </div>
+        </div>
+
+        <!-- Templates Tab -->
+        <div class="tab-content" id="templates-tab">
+            <div class="tab-header">
+                <h2>Templates</h2>
+                <p>Manage saved configurations, JQL queries, and workflow templates for quick reuse.</p>
+            </div>
+
+            <!-- Template Library -->
+            <div class="section-card">
+                <h3>Template Library</h3>
+                <div class="template-grid" id="templateGrid">
+                    <!-- Populated by JavaScript -->
+                </div>
+                <div class="template-actions">
+                    <button class="ps-button primary" onclick="createNewTemplate()" data-tooltip="Create a new template from current settings">
+                        + New Template
+                    </button>
+                    <button class="ps-button secondary" onclick="importTemplate()" data-tooltip="Import template from file">
+                        Import Template
+                    </button>
+                </div>
+            </div>
+
+            <!-- JQL Query Library -->
+            <div class="section-card">
+                <h3>JQL Query Library</h3>
+                <div class="query-library" id="queryLibrary">
+                    <!-- Populated by JavaScript -->
+                </div>
+                <div class="query-actions">
+                    <button class="ps-button primary" onclick="createNewQuery()" data-tooltip="Create a new saved JQL query">
+                        + New Query
+                    </button>
+                    <button class="ps-button secondary" onclick="importQueries()" data-tooltip="Import queries from file">
+                        Import Queries
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Tab -->
+        <div class="tab-content" id="logs-tab">
+            <div class="tab-header">
+                <h2>Application Logs</h2>
+                <p>View detailed application logs for troubleshooting and monitoring.</p>
+            </div>
+
+            <!-- Log Controls -->
+            <div class="section-card">
+                <h3>Log Controls</h3>
+                <div class="log-controls">
+                    <div class="control-group">
+                        <label for="logDate" data-tooltip="Select date to view logs">Date:</label>
+                        <input type="date" id="logDate" class="ps-input">
+                    </div>
+                    <div class="control-group">
+                        <label for="logLevel" data-tooltip="Filter logs by level">Level:</label>
+                        <select id="logLevel" class="ps-select">
+                            <option value="">All Levels</option>
+                            <option value="DEBUG">Debug</option>
+                            <option value="INFO">Info</option>
+                            <option value="WARN">Warning</option>
+                            <option value="ERROR">Error</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <button class="ps-button secondary" onclick="refreshLogs()" data-tooltip="Refresh log display">
+                            Refresh
+                        </button>
+                        <button class="ps-button secondary" onclick="clearLogs()" data-tooltip="Clear current log display">
+                            Clear
+                        </button>
+                        <button class="ps-button secondary" onclick="exportLogs()" data-tooltip="Export logs to file">
+                            Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Log Display -->
+            <div class="section-card">
+                <h3>Log Entries</h3>
+                <div class="log-container" id="logContainer">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Help Tab -->
+        <div class="tab-content" id="help-tab">
+            <div class="tab-header">
+                <h2>Help & Documentation</h2>
+                <p>Comprehensive user guides, troubleshooting, and support resources.</p>
+            </div>
+
+            <!-- Quick Start Guide -->
+            <div class="section-card">
+                <h3>Quick Start Guide</h3>
+                <div class="help-content">
+                    <div class="help-step">
+                        <h4>1. Configure Credentials</h4>
+                        <p>Set up your Jira and TestRail credentials in the respective tabs. These will be saved securely for future use.</p>
+                    </div>
+                    <div class="help-step">
+                        <h4>2. Create or Load Templates</h4>
+                        <p>Use the Templates tab to create reusable configurations or load existing ones to speed up your workflow.</p>
+                    </div>
+                    <div class="help-step">
+                        <h4>3. Export from Jira</h4>
+                        <p>Use saved JQL queries or create custom ones to export bugs from Jira with proper formatting for TestRail.</p>
+                    </div>
+                    <div class="help-step">
+                        <h4>4. Import to TestRail</h4>
+                        <p>Upload your CSV file and configure platform mappings to automatically create test plans and cases.</p>
+                    </div>
+                    <div class="help-step">
+                        <h4>5. Fix List Build</h4>
+                        <p>Use the Fix List Build tab to generate the MLB build CSV, review the output path, then upload that CSV directly to TestRail from the same tab.</p>
+                    </div>
+                    <div class="help-step">
+                        <h4>6. Create QA Task</h4>
+                        <p>Use the Create QA Task tab to generate a five-column TestRail CSV from QA notes, a Jira bug/link, or feedback on the current CSV.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Documentation -->
+            <div class="section-card">
+                <h3>Feature Documentation</h3>
+                <div class="help-sections">
+                    <div class="help-section" onclick="toggleHelpSection(this)">
+                        <h4>Jira Export Features <span class="expand-icon">v</span></h4>
+                        <div class="help-section-content">
+                            <ul>
+                                <li><strong>JQL Query Editor:</strong> Write and validate JQL queries with syntax highlighting</li>
+                                <li><strong>Saved Queries:</strong> Create reusable query buttons for common searches</li>
+                                <li><strong>Field Mapping:</strong> Map Jira custom fields to readable CSV column names</li>
+                                <li><strong>Platform Handling:</strong> Automatic platform combination based on bug class</li>
+                                <li><strong>Export Formats:</strong> CSV output optimized for TestRail import</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="help-section" onclick="toggleHelpSection(this)">
+                        <h4>TestRail Import Features <span class="expand-icon">v</span></h4>
+                        <div class="help-section-content">
+                            <ul>
+                                <li><strong>CSV Processing:</strong> Automatic parsing and validation of CSV files</li>
+                                <li><strong>Platform Mapping:</strong> Configure how platforms map to TestRail tags</li>
+                                <li><strong>Test Plan Creation:</strong> Automatic creation of organized test plans</li>
+                                <li><strong>Case Organization:</strong> Group cases by platform and bug class</li>
+                                <li><strong>C Bug Consolidation:</strong> Class C bugs are consolidated into ONE unified test run instead of being separated by platform (reduces management overhead)</li>
+                                <li><strong>Configuration Files:</strong> Support for .cfg files with custom mappings</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="help-section" onclick="toggleHelpSection(this)">
+                        <h4>Fix List Build Features <span class="expand-icon">v</span></h4>
+                        <div class="help-section-content">
+                            <ul>
+                                <li><strong>Workbook Scope:</strong> Uses only the <strong>New This Build</strong> sheet from the uploaded workbook</li>
+                                <li><strong>Exact CSV Contract:</strong> Outputs <strong>Section, Title, Template, Type, Priority, Preconditions, Steps, Expected Result, References, Notes, Owner</strong> in that order</li>
+                                <li><strong>Platform Rule:</strong> Preconditions default to <strong>any platform</strong> and only call out <strong>PC</strong> when the source row explicitly says PC or Steam</li>
+                                <li><strong>Deduping:</strong> Removes duplicates only when final <strong>Title</strong> and <strong>Notes</strong> both match</li>
+                                <li><strong>Direct Upload:</strong> Upload the generated Fix List CSV to TestRail from the same tab with saved TestRail credentials</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="help-section" onclick="toggleHelpSection(this)">
+                        <h4>Create QA Task Features <span class="expand-icon">v</span></h4>
+                        <div class="help-section-content">
+                            <ul>
+                                <li><strong>CSV Contract:</strong> Outputs <strong>Section, Title, Steps, Expected Results, Notes</strong> in that order</li>
+                                <li><strong>Jira Context:</strong> Accepts a Jira key or link and uses saved Jira Export credentials to include issue details in the AI prompt</li>
+                                <li><strong>Feedback Pass:</strong> Sends feedback notes, the current CSV, and bundled YAML files back to AI for an adjusted replacement CSV</li>
+                                <li><strong>Separate Upload:</strong> Uses the dedicated Create QA Task uploader so the Fix List importer keeps its separate 11-column format</li>
+                                <li><strong>ROI Tracking:</strong> Tracks generation, feedback, upload time savings, token counts, and estimated AI cost</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="help-section" onclick="toggleHelpSection(this)">
+                        <h4>Template System <span class="expand-icon">v</span></h4>
+                        <div class="help-section-content">
+                            <ul>
+                                <li><strong>Configuration Templates:</strong> Save complete workflow configurations</li>
+                                <li><strong>JQL Query Templates:</strong> Reusable query buttons for common searches</li>
+                                <li><strong>Import/Export:</strong> Share templates between team members</li>
+                                <li><strong>Version Control:</strong> Track template changes and updates</li>
+                                <li><strong>Quick Loading:</strong> One-click application of saved settings</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Troubleshooting -->
+            <div class="section-card">
+                <h3>Troubleshooting</h3>
+                <div class="help-sections">
+                    <div class="help-section" onclick="toggleHelpSection(this)">
+                        <h4>Common Issues <span class="expand-icon">v</span></h4>
+                        <div class="help-section-content">
+                            <ul>
+                                <li><strong>Authentication Errors:</strong> Verify your API keys and credentials are correct</li>
+                                <li><strong>JQL Validation Fails:</strong> Check syntax and field names in your Jira instance</li>
+                                <li><strong>CSV Import Issues:</strong> Ensure CSV format matches expected column structure</li>
+                                <li><strong>Python Script Errors:</strong> Check that Python is installed and accessible</li>
+                                <li><strong>Network Timeouts:</strong> Verify network connectivity to Jira and TestRail</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="help-section" onclick="toggleHelpSection(this)">
+                        <h4>Performance Tips <span class="expand-icon">v</span></h4>
+                        <div class="help-section-content">
+                            <ul>
+                                <li><strong>Use Templates:</strong> Save time by reusing configurations</li>
+                                <li><strong>Batch Operations:</strong> Process multiple items together when possible</li>
+                                <li><strong>Optimize JQL:</strong> Use specific filters to reduce query time</li>
+                                <li><strong>Regular Cleanup:</strong> Clear old logs and temporary files periodically</li>
+                                <li><strong>Monitor Progress:</strong> Use progress indicators to track long operations</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Support Resources -->
+            <div class="section-card">
+                <h3>Support Resources</h3>
+                <div class="support-links">
+                    <div class="support-item">
+                        <h4>View Logs</h4>
+                        <p>Check the Logs tab for detailed error information and troubleshooting data.</p>
+                        <button class="ps-button secondary" onclick="switchTab('logs')">View Logs</button>
+                    </div>
+                    <div class="support-item">
+                        <h4>Documentation</h4>
+                        <p>Access comprehensive documentation for Jira and TestRail APIs.</p>
+                        <button class="ps-button secondary" onclick="openExternalDocs()">Open Docs</button>
+                    </div>
+                    <div class="support-item">
+                        <h4>Reset Settings</h4>
+                        <p>Reset all configurations to default values if experiencing issues.</p>
+                        <button class="ps-button danger" onclick="resetAllSettings()">Reset Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Guide Tab -->
+        <div class="tab-content" id="user-guide-tab">
+            <div class="tab-header">
+                <h2>User Guide</h2>
+                <p>Standalone workflow guide for Fix List Build, TestRail upload, and packaged output.</p>
+            </div>
+
+            <div class="section-card">
+                <div id="userGuideContent" class="help-content">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Dialogs -->
+    <div id="modalOverlay" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modalTitle">Modal Title</h3>
+                <button class="modal-close" onclick="closeModal()">X</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal content populated by JavaScript -->
+            </div>
+            <div class="modal-footer" id="modalFooter">
+                <!-- Modal buttons populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container">
+        <!-- Toast notifications populated by JavaScript -->
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p id="loadingText">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="scripts/main.js"></script>
+    <script src="scripts/dashboard.js"></script>
+    <script src="scripts/jira-export.js"></script>
+    <script src="scripts/filter-library.js"></script>
+    <script src="scripts/testrail-results.js"></script>
+    <script src="scripts/testrail-import.js"></script>
+    <script src="scripts/existing-plan.js"></script>
+    <script src="scripts/rmi.js"></script>
+    <script src="scripts/fix-list-build.js"></script>
+    <script src="scripts/test-design.js"></script>
+    <script src="scripts/tech-test-smoke-profile.js"></script>
+    <script src="scripts/smoke-tests.js"></script>
+    <script src="scripts/templates.js"></script>
+    <script src="scripts/logs.js"></script>
+    <script src="scripts/help.js"></script>
+    <script src="scripts/tooltips.js"></script>
+    <script src="scripts/time-tracker.js"></script>
+    <script src="scripts/suite-manager.js"></script>
+    <script src="scripts/email-reports.js"></script>
+<script>window.BOB_SUPPORT_CONFIG={appId:"playstation-qa-automation-suite",appName:"TestRun App",appVersion:"1.0.28",endpoint:'https://d2g6ecyqtt65xu.cloudfront.net/bob/assist'};</script>
+<script src="scripts/bob-support-widget.js"></script>
+</body>
+</html>

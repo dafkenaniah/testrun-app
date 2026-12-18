@@ -1,0 +1,320 @@
+# MLB The Show 27 - inherited SDS functional testing guidance.
+# Jira CB / year 2027 / TestRail project 250.
+# No MLB27 milestone dates, certification assessments or ServiceNow title ID are asserted.
+# Runtime smoke-suite and platform IDs remain application settings, not title identifiers.
+
+metadata:
+  title_name: MLB The Show '27
+  alternate_names: null
+  developer_name: San Diego Studio One
+  studio_name: San Diego Studio
+data_sources:
+  jira_schema: jira_sds_prod_dm
+  jira_project_key: CB
+  jira_custom_field_filters:
+    year: '2027'
+  jira_priority_field: issue_class_name
+  jira_priority_high_values:
+  - A
+  jira_priority_medium_values:
+  - B
+  jira_priority_low_values:
+  - C
+  jira_browse_url: https://jira.sds.ship.scea.com/jira/browse
+  jira_platform_field: cf10933
+  jira_bugtype_field: cf11744
+  jira_location_field: cf10014
+  testrail_project_id: 250
+  testrail_status_mappings:
+    passed_statuses:
+    - Passed
+    - Passed with Issues
+    failed_statuses:
+    - Failed
+    - Blocked
+    - Retest
+    - TRC
+    incomplete_statuses:
+    - Untested
+    - In Progress
+    - On Hold
+    na_statuses:
+    - N/A
+functional_tests:
+  context:
+    functional_test_context: |
+      MLB is a sports title with annual release cycles. Expect higher bug volumes during feature
+      integration periods. Complex mode-specific testing (Diamond Dynasty, Road to the Show, etc).
+
+      PLATFORM CODES: PS5 (PlayStation 5), NSW (Nintendo Switch), NS2 (Nintendo Switch 2),
+      XB2 (Xbox Series), XBX (Xbox Series X), XBS (Xbox Series S), PC (PC).
+
+      NOTE: TestRail "is_completed" field is unreliable - runs often not marked closed when
+      finished. Use recency (last_modified) as primary indicator of active/current runs.
+    fix_list_build_guidance: |
+      When generating tester-facing fix-list cases, use MLB mode context instead of raw dev wording.
+      Equipment-related fixes should be treated as shared coverage:
+      - Equipment cases should be placed in both RTTS and Diamond Dynasty / Co-Op coverage context
+      - If the issue affects equipment visuals, labels, loadouts, or equip flows, write the title,
+        steps, and notes so testers know to validate both RTTS and Diamond Dynasty / Co-Op impact
+      - Do not collapse equipment coverage into only one mode unless the fix explicitly says it is
+        limited to a single mode
+      Live texture rows and action shot updates should not become Fix List TestRail cases.
+      Roster update rows should become roster-accuracy verification cases:
+      - Tell testers to look at the latest official MLB transactions before testing
+      - Validate player team assignments, call-ups, options, injured-list/status changes, and other
+        row-specific player data against the current roster update
+      - Expected result should confirm the in-game roster accurately reflects the latest MLB
+        transactions for the affected players or teams
+    progression_tracking: null
+  terminology:
+    progression_term: Critical Path
+    description: SDS tracks critical path through main game modes and essential features
+  data_sources:
+    jira_bug_types:
+    - PSS QA Bug
+    testrail_functional_run_patterns:
+    - '%Full Smoke%'
+    - '%Conf%'
+    - '%Bug Retest%'
+    - '%Partial%'
+  filters:
+    summary_exclusion_patterns:
+    - ph
+    active_bug_statuses:
+    - Open
+    - In Progress
+    - Claimed Fixed
+    - Blocked By Bug
+    - Requires More Info
+    - In Edit
+    - In Confirmation
+    - QA to Verify
+    progression_labels:
+    - BLOCKER
+    progression_keywords: []
+    progression_components: []
+    crash_keywords: []
+    crash_components: []
+    hang_keywords: []
+    high_impact_labels:
+    - BLOCKER
+    - high_impact
+    high_impact_keywords: []
+    high_impact_components: []
+    resolution_fixed:
+    - Closed - Fixed
+    resolution_waived:
+    - Waived - Future Title
+    - Waived - Won't Fix
+    - Will Not Fix
+    resolution_rejected:
+    - Not A Bug
+    - Cannot Reproduce
+    resolution_deferred: []
+    dev_owned_statuses:
+    - In Progress
+    - Claimed Fixed
+    qa_owned_statuses:
+    - QA to Verify
+    - In Confirmation
+    - In Edit
+  risk_guidance:
+    high_impact:
+      identification_guidance: |
+        Identify high-impact bugs from the Active Bug List using SDS's tracking patterns:
+
+        HIGH-IMPACT: Scan the labels column for: BLOCKER, high_impact
+
+        CRASHES/HANGS: MLB does not use keywords or components for crash/hang categorization.
+        Instead, examine the summary and labels to identify:
+        - HANGS: Bugs with "hang", "freeze", or "softlock" in the summary
+        - CRASHES: Bugs with "crash", "CTD", or "assert" in the summary
+
+        MUTUAL EXCLUSIVITY RULE: Each bug must be categorized in exactly ONE category.
+        Priority order (highest to lowest): hangs > crashes > network_issues
+        - If summary contains BOTH "hang" AND "crash" → categorize as HANG (worse impact)
+        - A bug in the hangs list MUST NOT appear in crashes or network_issues
+        - A bug in crashes MUST NOT appear in hangs or network_issues
+
+        Note: SDS uses LABELS (not keywords/components) for high-impact categorization.
+        Count all matching bugs by category; high_impact_bugs contains the union (top 20).
+      risk_rating_guidance: |
+        For an online-heavy sports title, stability is critical to player trust:
+        - ANY indefinite hang warrants serious concern (Yellow minimum, Red if in online modes)
+        - Crashes in DD or Co-op are more severe than crashes in offline modes
+        - Network issues affecting matchmaking or online saves are critical
+        - Only high-impact issues with higher than 10% repro rate should be weighted heavily in the high impact risk rating.
+        - Multiple high-impact issues in the same area compound the risk
+      crash_severity_guidance: |
+        Weight crashes by mode and frequency:
+        - DD/Online crashes: highest severity (competitive/monetary implications)
+        - RTTS/Franchise crashes: medium severity (single-player, can recover)
+        - Menu/UI crashes: lower severity unless blocking progression
+        - 100% repro crashes in any main flow are critical
+        - "Once" crashes need investigation but may be edge cases
+      hang_severity_guidance: |
+        Hangs are worse than crashes - player cannot recover without restarting:
+        - Multiple hangs in DD/Online play OR 100% repro hang in core flow warrants Orange
+        - Red reserved for: unavoidable hang in primary revenue flow (pack purchases, competitive matches) affecting all players
+        - Hangs in RTTS/Franchise are Yellow-level (frustrating but recoverable via restart)
+        - Softlocks (stuck states requiring restart) count as hangs
+        - Prioritize hangs that occur during saves or transactions
+    active_bugs:
+      risk_rating_guidance: |
+        MLB The Show is a complex title - some bug volume is expected. Context matters:
+        - Class A bug count is the primary concern - these block features or cause crashes
+        - Total bug count provides context but shouldn't dominate the rating
+        - For comparison, MLB '25 had ~13 Class A bugs, ~364 Class B, ~289 Class C at launch and it passed CertOps submission and launched successfully.
+        - Consider dev vs QA ownership - heavy QA backlog may indicate verification bottleneck
+      priority_weighting: |
+        MLB uses a component-based priority system. Use this hierarchy to weight bug severity:
+
+        HIGH PRIORITY (most critical to player experience):
+        - Crash/Hang: Highest priority - unplayable game trumps all other concerns
+        - Functionality: Core features, menus, or modes not working
+        - Saving/Loading Implementation: Data corruption or save failures destroy player investment
+        - Disc/Save Content Info: Related to above - lost progress causes major frustration
+        - Network: Essential for modern sports title - connection issues, server instability, online mode failures
+        - Gameplay: Core on-field experience - pitching, hitting, fielding bugs directly affect quality
+        - Performance: Frame rate, stuttering, input lag impact gameplay timing
+        - AI: Flawed computer opponent logic breaks single-player simulation realism
+        - Entitlements/PS Plus Permissions: Players unable to access paid or entitled content
+
+        MEDIUM PRIORITY (significant but not blocking):
+        - Live Content: Roster updates, moments, programs - affects long-term engagement
+        - Stadium Creator: Major feature - broken creation tools or unusable stadiums
+        - Presentation: Broadcast feel elements - replays, camera cuts, overlays - breaks immersion
+        - Stadium: Visual or collision bugs in default stadiums
+        - Art: Visual glitches with models, stadiums, uniforms, lighting
+        - Audio: Missing sound effects, distorted audio
+        - Commentary: Play-by-play bugs - incorrect calls, repetitive lines
+
+        LOW PRIORITY (polish and edge cases):
+        - Accessibility: Important for inclusivity but lower urgency
+        - Crowd: Animation, sound, reaction issues
+        - PA: Public Address announcer audio bugs
+        - Text: Typos, formatting, UI text display issues
+        - Peripherals: Controller/headset/hardware-specific problems
+        - Telemetry: Internal/dev tool bugs - no direct player impact
+        - Master Disc/Package Creation: Internal process - not player-facing
+        - Other: Catch-all for uncategorized issues
+
+        Use this hierarchy alongside Class A/B/C designations to assess cumulative risk.
+        A high count of bugs in "High Priority" components is more concerning than
+        the same count in "Low Priority" components, even at the same class level.
+      trend_interpretation: |
+        Trends indicate team velocity and quality trajectory:
+        - 7-day trends show immediate momentum (reacting to recent builds)
+        - 30-day trends show sustained patterns (more reliable indicator)
+        - Upward trends (creating > resolving) are concerning, especially late in cycle
+        - Downward trends (resolving > creating) are positive - team is making progress
+        - "Stable" with high absolute counts is still concerning
+        - For annual title: trends should be strongly downward in final 60 days
+    defect_velocity:
+      risk_rating_guidance: |
+        For annual release cadence, the team must be closing bugs faster than finding them:
+        - Fix rate > 1.0 is healthy (resolving faster than creating)
+        - Fix rate 0.7-1.0 is concerning - bug debt is growing slowly
+        - Fix rate < 0.7 is Red-level - team is falling behind
+        - DRE (% of resolutions that are actual fixes) indicates quality of resolution
+        - High waive rates may be acceptable late in cycle for minor issues
+        - High reject rates suggest bug quality issues (false positives)
+      fix_rate_guidance: "Interpret fix rate in context of release timeline:\n- 60+ days from submission:\
+        \ fix rate ~0.8-1.0 is acceptable\n- 30-60 days from submission: fix rate should be ~ 1.0\n- Final\
+        \ 30 days: fix rate should be ~ 1.2 \n- Sudden drops in fix rate may indicate resource constraints\
+        \ or blockers\n"
+      aging_guidance: |
+        Old bugs indicate either difficulty or deprioritization:
+        - Bugs over 60 days old deserve scrutiny - why haven't they been fixed?
+        - High counts of aged bugs (20+) suggest systemic issues or technical debt
+        - Aged Class A bugs are especially concerning - should be prioritized
+        - Some aged Class C bugs are acceptable (cosmetic issues deferred to post-launch)
+        - Check if aged bugs are assigned - unassigned aged bugs indicate triage gaps
+    progression:
+      feature_impact_rankings: |
+        DD, Gameplay, Co-op - Highest priority (core online experience, revenue driver)
+        RTTS, FRTTS - Second (flagship single-player career modes)
+        Franchise - 3rd (deep single-player mode with dedicated fanbase)
+        Trophies - 4th (completion/achievement requirements)
+        Rest of game - Lowest priority (settings, tutorials, edge features)
+      test_only_guidance: |
+        Check ticket description and comment history to determine if blocker only
+        affects test scenarios (e.g., debug builds, test accounts, QA-specific workflows).
+        If blocker is confirmed "test only", it can be deprioritized in risk assessment.
+        For MLB specifically, check if blocker:
+        - Only occurs with specific dev console commands
+        - Only affects internal test accounts or QA-specific profiles
+        - Is tied to unreleased/disabled features not shipping at launch
+      stale_blocker_guidance: |
+        Consider recency of blocker activity when assessing risk:
+        - Blockers updated within the last 14 days indicate the team is aware and actively
+          working on the issue - this REDUCES concern as progress is being made.
+        - Blockers with no updates in 14+ days may indicate stalled progress or lack of
+          awareness - this INCREASES concern.
+        - For MLB's release cadence, stale blockers within 30 days of submission are
+          especially concerning - escalation may be needed.
+        Use get_bug_details() to check days_since_update for each blocker.
+      risk_rating_context: |
+        MLB is a complex sports title with many distinct game modes and areas (DD, RTTS,
+        Franchise, Online, etc.). Due to this breadth:
+        - A single progression blocker should NOT typically result in a Red rating unless
+          it affects a highest-priority area (DD, Gameplay, Co-op) AND is unavoidable.
+        - Multiple blockers across different areas, or blockers in lower-priority modes,
+          warrant Yellow rather than Red.
+        - Consider the cumulative player impact across all modes, not just blocker count.
+        - DD blockers affecting competitive play or pack purchases are most critical.
+    overall:
+      risk_rating_guidance: |
+        Synthesize individual signals with MLB-specific context:
+        - Annual release means the ship date is fixed - risk tolerance decreases as date approaches
+        - Online functionality (DD, Co-op) is critical to launch success and ongoing engagement
+        - Day-one reviews heavily weight stability and online experience
+        - Some Yellow signals may be acceptable if trends are improving and no Red signals exist
+        - Multiple Yellow signals or any Red signal requires attention
+      signal_weighting: |
+        Weight signals by player impact for a live-service sports title:
+        1. Progression Risk - highest weight (blocking content = blocking engagement)
+        2. High-Impact Risk - very high weight (crashes/hangs destroy player trust)
+        3. Active Issues Risk - medium weight (context for overall quality health)
+        4. Defect Velocity Risk - medium weight (indicates team capacity and trajectory)
+        Overall Red requires: unavoidable blocker in highest-priority area (DD core flow) OR multiple Orange signals compounding.
+        Single Orange in one signal typically warrants overall Orange, not Red.
+        Multiple Yellows across signals warrants overall Yellow even if no single Orange.
+      launch_readiness_guidance: |
+        Launch readiness for MLB The Show:
+        - READY: All signals Green, or single Yellow with clear mitigation path
+        - AT RISK: Multiple Yellow signals, single Orange, or Yellow in high-weight signal (Progression, High-Impact)
+        - NOT READY: Red signal (executive attention situations only), or multiple Orange signals compounding
+        Consider timing:
+        - 60+ days out: Yellow signals acceptable if trends improving
+        - 30-60 days out: Yellow/Orange signals need active mitigation plans
+        - Final 30 days: Green or single Yellow acceptable for "Ready" verdict
+    timeline:
+      timeline_risk_guidance: |
+        MLB The Show has a fixed annual release date. Risk tolerance decreases as milestones approach:
+        - 90+ days from submission: Yellow signals acceptable; focus on trends, not absolute counts
+        - 60-90 days from submission: Yellow signals should have mitigation plans documented
+        - 30-60 days from submission: Orange signals require active escalation and daily tracking
+        - Final 30 days: Only Green or single Yellow acceptable; Orange/Red require executive review
+
+        Use days_until and business_days_until from milestone data to contextualize risk.
+        Business days matter more than calendar days for fix capacity assessment.
+      fix_rate_by_phase: |
+        Expected fix rates relative to CertOps Submission milestone:
+        - 90+ days out: 0.8-1.0 acceptable (feature development may still generate bugs)
+        - 60-90 days out: should reach 1.0 (creating = resolving)
+        - 30-60 days out: should be 1.0-1.2 (resolving faster than creating)
+        - Final 30 days: should be 1.2-1.5+ (aggressive burndown mode)
+
+        Fix rates below these targets at each phase warrant escalated concern.
+        Consider both 7-day and 30-day rates - 7-day shows recent momentum.
+      blocker_urgency_by_phase: |
+        Blocker urgency increases as release approaches:
+        - 90+ days out: Unavoidable blockers concerning but time exists for resolution
+        - 60-90 days out: Unavoidable blockers in highest-priority areas (DD, Gameplay) warrant Orange
+        - 30-60 days out: ANY unavoidable blocker warrants Orange; multiple warrant Red consideration
+        - Final 30 days: Unavoidable blockers in primary flows are potential Red situations
+
+        Stale blockers (no activity in 14+ days) become more urgent as milestones approach.
+        In final 30 days, stale blockers require immediate escalation regardless of priority.

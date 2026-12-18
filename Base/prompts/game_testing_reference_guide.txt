@@ -1,0 +1,49 @@
+Game testing reference guide for Fix List TestRail cases
+
+Use this guide with the MLB title YAML. The YAML provides title-specific game modes,
+feature names, and testing context. This guide defines how to translate that context
+into TestRail upload fields.
+
+Section field:
+- Section is the QA testing subsection, not the game mode.
+- Valid Section values are exactly:
+  Functional
+  Art/UI
+  Animation
+  Presentation/VFX
+  Gameplay
+  Audio
+  Performance
+  Stability
+  General
+- If the subsection is unclear, use General.
+
+References field:
+- References is only for bug references.
+- Keep bug IDs, CB-style issue IDs, numeric bug IDs, or bug URLs.
+- Do not put game modes, game locations, feature areas, platforms, assets, or categories in References.
+
+Notes field:
+- Preserve the original fix-list description.
+- Add game mode or location context from the YAML as bullets:
+  - Game mode/context: Diamond Dynasty
+  - Game mode/context: RTTS
+  - Game mode/context: Franchise
+- Add other non-bug reference text as bullets:
+  - Reference context: <source text>
+
+Subsection decision guide:
+- Functional: game logic, feature behavior, progression, economy, services, data, roster logic, shop odds, entitlement behavior, loadout rules, or non-visual UI behavior.
+- Art/UI: art assets, textures, card art, pack art, player likeness, scans, uniforms, equipment visuals, icons, labels, menu layout, focus, buttons, popups, or UI display.
+- Animation: player motion, stances, swings, transitions, celebrations, poses, or broken/missing movement.
+- Presentation/VFX: broadcast presentation, camera, scene timing, overlays, props, visual effects, depth of field, or cinematic flow.
+- Gameplay: on-field mechanics, pitching, batting, fielding, baserunning, gameplay AI, rule outcomes, or gameplay balance.
+- Audio: commentary, PXP, sound effects, music, PA, crowd audio, or incorrect/missing/duplicate audio.
+- Performance: frame rate, hitching, stutter, load times, input delay, responsiveness, memory, or slow transitions.
+- Stability: crash, assert, hang, freeze, softlock, disconnect, blocked state, save corruption, or unrecoverable flow.
+- General: insufficient context to confidently assign one of the above.
+
+Equipment guidance:
+- Equipment fixes often need RTTS plus Diamond Dynasty / Co-Op coverage.
+- Section should still be Art/UI, Functional, Gameplay, or General based on what changed.
+- Put RTTS, Diamond Dynasty, and Co-Op coverage into Notes as game mode/context bullets.

@@ -1,0 +1,581 @@
+/* TestRail result links remain available after progress and dialogs close. */
+.testrail-results[hidden] { display: none; }
+.testrail-result-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    min-width: 0;
+}
+.testrail-result-row label {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+}
+.testrail-result-url { width: 100%; min-width: 0; }
+.testrail-result-actions { display: flex; gap: 0.5rem; align-items: center; }
+.testrail-result-warning { margin-top: 0.5rem; color: #8a4500; }
+@media (max-width: 600px) {
+    .testrail-result-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Main CSS - Base styles and layout */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    color: #333;
+    overflow-x: hidden;
+}
+
+/* Header Styles */
+.ps-header {
+    background: linear-gradient(135deg, #003087 0%, #0070D1 100%);
+    color: white;
+    padding: 1rem 2rem;
+    box-shadow: 0 2px 10px rgba(0, 48, 135, 0.3);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+    gap: 1rem;
+}
+
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.ps-logo {
+    font-size: 2rem;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.ps-header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.time-savings-widget {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    backdrop-filter: blur(10px);
+}
+
+.savings-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.savings-label {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+.savings-value {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #00D4AA;
+}
+
+.efficiency-badge {
+    font-size: 1.5rem;
+    animation: rotate 3s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Navigation Tabs */
+.tab-navigation {
+    background: white;
+    border-bottom: 2px solid #e9ecef;
+    padding: 0 2rem;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #9aa8b8 #edf1f5;
+}
+
+.tab-navigation::-webkit-scrollbar {
+    height: 10px;
+}
+
+.tab-navigation::-webkit-scrollbar-track {
+    background: #edf1f5;
+}
+
+.tab-navigation::-webkit-scrollbar-thumb {
+    background: #9aa8b8;
+    border-radius: 999px;
+    border: 2px solid #edf1f5;
+}
+
+.tab-navigation::-webkit-scrollbar-thumb:hover {
+    background: #6f7f91;
+}
+
+.tab-button {
+    background: none;
+    border: none;
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #666;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    position: relative;
+}
+
+.tab-button:hover {
+    color: #003087;
+    background: rgba(0, 48, 135, 0.05);
+}
+
+.tab-button.active {
+    color: #003087;
+    border-bottom-color: #003087;
+    background: rgba(0, 48, 135, 0.1);
+}
+
+.tab-icon {
+    font-size: 1.1rem;
+}
+
+/* Main Content */
+.main-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+    min-height: calc(100vh - 140px);
+}
+
+.tab-content {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.tab-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.tab-header h2 {
+    color: #003087;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.tab-header p {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+/* Section Cards */
+.section-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e9ecef;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.section-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 48, 135, 0.15);
+}
+
+.filter-library-query {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.section-card h3 {
+    color: #003087;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-description {
+    color: #666;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+}
+
+/* Dashboard Grid */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.dashboard-card {
+    min-width: 0;
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e9ecef;
+    transition: transform 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-2px);
+}
+
+.dashboard-card h2 {
+    color: #003087;
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Time Savings Card */
+.time-savings-card {
+    background: linear-gradient(135deg, #003087 0%, #0070D1 100%);
+    color: white;
+}
+
+.time-savings-card h2 {
+    color: white;
+}
+
+.savings-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: 1rem;
+}
+
+.stat-item {
+    min-width: 0;
+    text-align: center;
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.9rem;
+    color: #003087;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+.stat-value {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0070D1;
+    margin-bottom: 0.5rem;
+}
+
+/* Keep dashboard values inside their cards at every window size. */
+.dashboard-card .stat-value {
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+.usage-breakdown .breakdown-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    padding: 1rem;
+    align-items: start;
+}
+
+.usage-breakdown .breakdown-label,
+.usage-breakdown .breakdown-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-align: left;
+}
+
+/* Usage Breakdown */
+.breakdown-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 120px;
+    justify-content: center;
+}
+
+.breakdown-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #003087;
+    min-height: 60px;
+}
+
+.breakdown-item.empty-state {
+    justify-content: center;
+    text-align: center;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-left-color: #6c757d;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.breakdown-item.empty-state .breakdown-label {
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+}
+
+.breakdown-item.empty-state .breakdown-value {
+    font-size: 0.9rem;
+    font-weight: normal;
+    color: #6c757d;
+    font-style: italic;
+}
+
+.breakdown-label {
+    font-weight: 500;
+    color: #333;
+    flex: 1;
+}
+
+.breakdown-value {
+    font-weight: bold;
+    color: #003087;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Quick Actions */
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Recent Activity */
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.activity-item {
+    padding: 0.75rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    border-left: 3px solid #00D4AA;
+}
+
+.activity-time {
+    color: #666;
+    font-size: 0.8rem;
+}
+
+/* Configuration Grid */
+.config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.config-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.config-group label {
+    font-weight: 500;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+/* Progress Bars */
+.progress-container {
+    margin: 1rem 0;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #003087, #0070D1);
+    width: 0%;
+    transition: width 0.3s ease;
+    border-radius: 4px;
+}
+
+.progress-text {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: #666;
+    text-align: center;
+}
+
+.progress-log {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-top: 1rem;
+    max-height: 200px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .main-content {
+        padding: 1rem;
+    }
+    
+    .ps-header {
+        padding: 1rem;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .config-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .savings-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .tab-button {
+        padding: 0.75rem 1rem;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .section-card {
+        padding: 1rem;
+    }
+    
+    .dashboard-card {
+        padding: 1rem;
+    }
+    
+    .ps-header h1 {
+        font-size: 1.2rem;
+    }
+    
+    .time-savings-widget {
+        padding: 0.5rem;
+    }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #003087;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #0070D1;
+}
+
+/* Selection Styling */
+::selection {
+    background: rgba(0, 48, 135, 0.2);
+    color: #003087;
+}
+
+::-moz-selection {
+    background: rgba(0, 48, 135, 0.2);
+    color: #003087;
+}
